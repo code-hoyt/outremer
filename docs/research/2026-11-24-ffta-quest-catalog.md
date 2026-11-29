@@ -1,6 +1,6 @@
 # FFTA and FFTA2 quest catalog
 
-*Research report, 2026-11-24. Page: [FFTA and FFTA2 quest catalog](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/73629e21-6711-41bd-a9fe-425ff2cc9730). Status: pending review. This is the expanded catalog; it replaces the opening-area-only draft filed earlier the same day.*
+*Research report, 2026-11-24. Page: [FFTA and FFTA2 quest catalog](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/73629e21-6711-41bd-a9fe-425ff2cc9730). Applied 2026-11-29: Chapter 1's six side missions and unlock waves, including both suggested swaps (a marked-beast hunt in place of The Salt Merchant's Escort; Tithe Thieves as a straight fight with no flee-off-the-map-edge rule) (D-00222). Findings unchanged; see [README.md](README.md) for status. This is the expanded catalog; it replaces the opening-area-only draft filed earlier the same day.*
 
 A representative catalog of story and side jobs from FFTA and FFTA2, built to help shape Outremer's writ-board. It keeps the opening-area findings used for Chapter 1, then samples mid- and late-game variety: dispatch, escorts, chains, expiry, laws, clan objectives, and unusual win conditions. It is not a complete list of all 300 quests in each game. Nothing here is locked for Outremer.
 
