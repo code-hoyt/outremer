@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
-const SCRIPTS = ['smoke', 'battle', 'pad', 'confirm', 'breach', 'create', 'missions', 'campaign', 'tristan'];
+const SCRIPTS = ['smoke', 'battle', 'pad', 'confirm', 'breach', 'create', 'missions', 'campaign', 'tristan', 'renderer', 'devices'];
 const only = process.env.E2E_ONLY ? process.env.E2E_ONLY.split(',') : null;
 let base = process.argv[2];
 let server = null;

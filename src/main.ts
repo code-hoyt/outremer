@@ -1,6 +1,5 @@
-// Outremer prototype — rendering, input, and turn flow (the v0.14 hand-drawn Canvas2D UI, ported as-is to TypeScript).
-// M2 replaces this with our own WebGL2 renderer and one input layer; for now it sits behind the engine and
-// renderer interfaces in src/engine/ and src/render/ (see LegacyCanvasRenderer below).
+// Outremer — battle shell. Rules stay in the engine-agnostic modules. This file owns the campaign
+// DOM (title, board, HUD, on-screen pad) and drives the battle scene: one input layer, one renderer.
 import { CONFIG } from './config';
 import * as G from './game';
 import { planTurn, intents } from './ai';
@@ -17,8 +16,13 @@ import { partyEnv, type ChronicleEntry } from './party';
 import type { AbilityId, BattleState, CompanionId, Facing, HeroDef, MapDef, Mission, Party, Pos, Side, StatusId, Unit } from './types';
 import type { AttackPreview, AbilityResult, StrikeResult } from './game';
 import type { Renderer } from './render/Renderer';
+import type { Gfx } from './render/gfx';
+import { createRenderer } from './render/createRenderer';
+import { WebGL2Renderer } from './render/gl2';
 import type { RoleDef } from './config';
 import { createLoop } from './engine/loop';
+import { createInput, type InputHub } from './engine/input';
+import { createBattleScene } from './battle/scene';
 
 // ---------------------------------------------------------------- UI types (this module only)
 type UiMode = 'busy' | 'menu' | 'actmenu' | 'free' | 'move' | 'target' | 'confirm' | 'facing';
@@ -44,11 +48,17 @@ type ScreenUnit = Pos & { id: number };
 
 const V = CONFIG.view, P = CONFIG.palette, ART = CONFIG.art;
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
-const cv = $<HTMLCanvasElement>('cv'), ctx = cv.getContext('2d')!;
+let cv = $<HTMLCanvasElement>('cv');
+let g: Gfx; // the frame's drawing surface (WebGL batch or Canvas2D)
+let renderer!: Renderer;
+let input!: InputHub;
+let zoomExtra = 0; // integer steps added to the fit / phone art scale
 
 // ---------------------------------------------------------------- seeded RNG (?seed=N for tests)
 const params = new URLSearchParams(location.search);
-const debugAnchor = params.get('debug') === 'anchor';
+const debugFlags = new Set((params.get('debug') || '').split(',').filter(Boolean));
+const debugAnchor = debugFlags.has('anchor');
+const debugFps = debugFlags.has('fps');
 const seedParam = params.get('seed');
 const makeRng = () => (seedParam ? mulberry32(Number(seedParam)) : Math.random);
 // ?map=<id|number> starts that map directly; otherwise the title screen offers a map picker
@@ -277,10 +287,9 @@ function pickerChoose(i = picker ? picker.index : 0) { if (!picker || pickerBusy
 
 // ---------------------------------------------------------------- layout / projection
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const r = cv.getBoundingClientRect();
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const vp = renderer.resize();
+  const dpr = vp.dpr;
+  const r = { width: vp.width, height: vp.height };
   const maxH = Math.max(...S.heights.flat());
   const pad = V.mapPaddingPx;
   const n = S.w + S.h;
@@ -293,7 +302,10 @@ function resize() {
   const availH = Math.max(1, r.height - pad * 2);
   const fitS = Math.max(1, Math.min(Math.floor((availW * dpr) / boardW), Math.floor((availH * dpr) / boardH)));
   // Phones: locked integer scale (pan if needed). Wider stages: the largest s that fits.
-  const s = r.width < ART.phoneBelowWidthPx ? ART.phoneScale : fitS;
+  // zoomExtra steps that integer (pinch, triggers, +/-). It never makes s fractional.
+  const base = r.width < ART.phoneBelowWidthPx ? ART.phoneScale : fitS;
+  zoomExtra = Math.max(V.zoomMinScale - base, Math.min(V.zoomMaxScale - base, zoomExtra));
+  const s = base + zoomExtra;
   const tw = (T * s) / dpr;          // CSS px; tw * dpr === T * s, a whole number
   const k = tw / T;                  // CSS px per art px === s / dpr
   const hz = (STEP * s) / dpr;
@@ -333,9 +345,9 @@ function shade(hex: string, f: number) {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 function diamond(cx: number, cy: number, tw: number) {
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - tw / 4); ctx.lineTo(cx + tw / 2, cy); ctx.lineTo(cx, cy + tw / 4); ctx.lineTo(cx - tw / 2, cy);
-  ctx.closePath();
+  g.beginPath();
+  g.moveTo(cx, cy - tw / 4); g.lineTo(cx + tw / 2, cy); g.lineTo(cx, cy + tw / 4); g.lineTo(cx - tw / 2, cy);
+  g.closePath();
 }
 function drawTile(x: number, y: number, hl: string|undefined) {
   const h = G.heightAt(S, x, y);
@@ -344,34 +356,34 @@ function drawTile(x: number, y: number, hl: string|undefined) {
   const c = tileTop(x, y);
   const depth = (h + 1) * hz; // draw sides down to below ground
   // left face
-  ctx.beginPath();
-  ctx.moveTo(c.x - tw / 2, c.y); ctx.lineTo(c.x, c.y + tw / 4); ctx.lineTo(c.x, c.y + tw / 4 + depth); ctx.lineTo(c.x - tw / 2, c.y + depth);
-  ctx.closePath(); ctx.fillStyle = shade(t.side, 0.95); ctx.fill();
+  g.beginPath();
+  g.moveTo(c.x - tw / 2, c.y); g.lineTo(c.x, c.y + tw / 4); g.lineTo(c.x, c.y + tw / 4 + depth); g.lineTo(c.x - tw / 2, c.y + depth);
+  g.closePath(); g.fillStyle = shade(t.side, 0.95); g.fill();
   // right face
-  ctx.beginPath();
-  ctx.moveTo(c.x + tw / 2, c.y); ctx.lineTo(c.x, c.y + tw / 4); ctx.lineTo(c.x, c.y + tw / 4 + depth); ctx.lineTo(c.x + tw / 2, c.y + depth);
-  ctx.closePath(); ctx.fillStyle = shade(t.side, 0.7); ctx.fill();
+  g.beginPath();
+  g.moveTo(c.x + tw / 2, c.y); g.lineTo(c.x, c.y + tw / 4); g.lineTo(c.x, c.y + tw / 4 + depth); g.lineTo(c.x + tw / 2, c.y + depth);
+  g.closePath(); g.fillStyle = shade(t.side, 0.7); g.fill();
   // strata lines per level
-  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1;
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1;
   for (let i = 1; i <= h; i++) {
     const yy = c.y + i * hz;
-    ctx.beginPath(); ctx.moveTo(c.x - tw / 2, yy); ctx.lineTo(c.x, yy + tw / 4); ctx.lineTo(c.x + tw / 2, yy); ctx.stroke();
+    g.beginPath(); g.moveTo(c.x - tw / 2, yy); g.lineTo(c.x, yy + tw / 4); g.lineTo(c.x + tw / 2, yy); g.stroke();
   }
   // top
   diamond(c.x, c.y, tw);
   const light = 0.92 + h * 0.05 + ((x + y) % 2) * 0.04;
-  ctx.fillStyle = shade(t.top, light); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke();
+  g.fillStyle = shade(t.top, light); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke();
   if (layout.debugAnchor) {
-    ctx.fillStyle = '#ffe14a';
-    ctx.fillRect(c.x - 0.5, c.y - 0.5, 1, 1);
+    g.fillStyle = '#ffe14a';
+    g.fillRect(c.x - 0.5, c.y - 0.5, 1, 1);
   }
-  if (hl) { diamond(c.x, c.y, tw * 0.92); ctx.fillStyle = hl; ctx.fill(); }
+  if (hl) { diamond(c.x, c.y, tw * 0.92); g.fillStyle = hl; g.fill(); }
   if (S.reliquary && S.reliquary.x === x && S.reliquary.y === y) { // Wren's amulet hums: the reliquary lies here
     const pulse = 0.55 + 0.35 * Math.sin(performance.now() * 0.004);
-    diamond(c.x, c.y, tw * 0.7); ctx.globalAlpha = pulse; ctx.strokeStyle = P.reliquary; ctx.lineWidth = 2.5 * layout.k; ctx.stroke();
-    ctx.font = `bold ${Math.round(14 * Math.max(0.8, layout.k))}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = P.reliquary;
-    ctx.fillText('✦', c.x, c.y + tw / 8 + 5 * layout.k); ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    diamond(c.x, c.y, tw * 0.7); g.globalAlpha = pulse; g.strokeStyle = P.reliquary; g.lineWidth = 2.5 * layout.k; g.stroke();
+    g.font = `bold ${Math.round(14 * Math.max(0.8, layout.k))}px Georgia, serif`; g.textAlign = 'center'; g.fillStyle = P.reliquary;
+    g.fillText('✦', c.x, c.y + tw / 8 + 5 * layout.k); g.globalAlpha = 1; g.lineWidth = 1;
   }
 }
 
@@ -429,10 +441,10 @@ function artFrame(u: Unit, a: Anim | undefined, now: number, isActive: boolean):
 function drawArtWeapon(f: number, back: boolean, id: string, sc: number, ox: number, oy: number) {
   const name = AT.cols[f], hand = AT.hand[back ? 'back' : 'front'][name], w = artT().weapons[id];
   if (!hand || !w || !w.img.complete || !w.img.naturalWidth) return;
-  ctx.save();
-  ctx.translate(ox + hand[0] * sc, oy + hand[1] * sc); ctx.rotate(hand[2] * Math.PI / 180); ctx.scale(sc, sc);
-  ctx.drawImage(w.img, -w.grip[0], -w.grip[1]);
-  ctx.restore();
+  g.save();
+  g.translate(ox + hand[0] * sc, oy + hand[1] * sc); g.rotate(hand[2] * Math.PI / 180); g.scale(sc, sc);
+  g.drawImage(w.img, -w.grip[0], -w.grip[1]);
+  g.restore();
 }
 // ---------------------------------------------------------------- Tristan (the player hero, 60 px art scale)
 // Standing 8-dir strip + 4-diagonal walk. Left diagonals are already flipped in the files; never mirror.
@@ -470,21 +482,21 @@ function drawTristan(u: Unit, now: number, x: number, y: number, a: Anim|undefin
   const facingName = ART.walkFacings[ART.facingWalk[u.facing]];
   const ax = tristanAnchorX(facingName);
   const ay = ART.anchor[1];
-  const m0 = ctx.getTransform();
+  const m0 = g.getTransform();
   const s = layout.s;
   const X = Math.round(m0.a * x + m0.e);
   const Y = Math.round(m0.d * y + m0.f);
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, X, Y);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, pose.col * cw, pose.row * ch, cw, ch, -ax * s, -ay * s, cw * s, ch * s);
+  g.save();
+  g.setTransform(1, 0, 0, 1, X, Y);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, pose.col * cw, pose.row * ch, cw, ch, -ax * s, -ay * s, cw * s, ch * s);
   if (layout.debugAnchor) {
     // Device-pixel space: (0,0) is the snapped plant point, 1 unit = 1 device px.
-    ctx.strokeStyle = '#ff2a7a'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(-10 * s, 0); ctx.lineTo(10 * s, 0); ctx.moveTo(0, -10 * s); ctx.lineTo(0, 10 * s); ctx.stroke();
-    ctx.strokeStyle = '#ffe14a'; ctx.strokeRect(-s / 2, -s / 2, s, s);
+    g.strokeStyle = '#ff2a7a'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(-10 * s, 0); g.lineTo(10 * s, 0); g.moveTo(0, -10 * s); g.lineTo(0, 10 * s); g.stroke();
+    g.strokeStyle = '#ffe14a'; g.strokeRect(-s / 2, -s / 2, s, s);
   }
-  ctx.restore();
+  g.restore();
 }
 function drawUnit(u: Unit, now: number) {
   const { k } = layout;
@@ -499,34 +511,34 @@ function drawUnit(u: Unit, now: number) {
   const dir = FACE_VEC[u.facing];
   const flip = dir[0] < 0 ? -1 : 1;
   const back = dir[1] < 0; // facing away from camera
-  ctx.save();
-  ctx.globalAlpha = alpha;
+  g.save();
+  g.globalAlpha = alpha;
   const x = pos.x, y = pos.y;
   // ground: shadow, active ring, facing wedge
-  ctx.beginPath(); ctx.ellipse(x, y, 15 * k, 7 * k, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fill();
-  if (u.captain) { ctx.beginPath(); ctx.ellipse(x, y, 18 * k, 9 * k, 0, 0, Math.PI * 2); ctx.strokeStyle = P.captainRing; ctx.lineWidth = 2.5 * k; ctx.stroke(); }
-  if (u.npc) { ctx.beginPath(); ctx.ellipse(x, y, 17 * k, 8.5 * k, 0, 0, Math.PI * 2); ctx.strokeStyle = P.npcRing; ctx.lineWidth = 2 * k; ctx.setLineDash([4 * k, 3 * k]); ctx.stroke(); ctx.setLineDash([]); }
-  if (isActive) { ctx.beginPath(); ctx.ellipse(x, y, 19 * k, 9.5 * k, 0, 0, Math.PI * 2); ctx.strokeStyle = '#ffd85a'; ctx.lineWidth = 2.5 * k; ctx.stroke(); }
-  ctx.beginPath();
-  ctx.moveTo(x + dir[0] * 25 * k, y + dir[1] * 25 * k);
-  ctx.lineTo(x + dir[0] * 14 * k - dir[1] * 9 * k, y + dir[1] * 14 * k + dir[0] * 4.5 * k);
-  ctx.lineTo(x + dir[0] * 14 * k + dir[1] * 9 * k, y + dir[1] * 14 * k - dir[0] * 4.5 * k);
-  ctx.closePath(); ctx.fillStyle = u.team === 'player' ? '#ffffff' : '#f0cf72'; ctx.globalAlpha = alpha * 0.85; ctx.fill();
-  ctx.globalAlpha = alpha;
+  g.beginPath(); g.ellipse(x, y, 15 * k, 7 * k, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.32)'; g.fill();
+  if (u.captain) { g.beginPath(); g.ellipse(x, y, 18 * k, 9 * k, 0, 0, Math.PI * 2); g.strokeStyle = P.captainRing; g.lineWidth = 2.5 * k; g.stroke(); }
+  if (u.npc) { g.beginPath(); g.ellipse(x, y, 17 * k, 8.5 * k, 0, 0, Math.PI * 2); g.strokeStyle = P.npcRing; g.lineWidth = 2 * k; g.setLineDash([4 * k, 3 * k]); g.stroke(); g.setLineDash([]); }
+  if (isActive) { g.beginPath(); g.ellipse(x, y, 19 * k, 9.5 * k, 0, 0, Math.PI * 2); g.strokeStyle = '#ffd85a'; g.lineWidth = 2.5 * k; g.stroke(); }
+  g.beginPath();
+  g.moveTo(x + dir[0] * 25 * k, y + dir[1] * 25 * k);
+  g.lineTo(x + dir[0] * 14 * k - dir[1] * 9 * k, y + dir[1] * 14 * k + dir[0] * 4.5 * k);
+  g.lineTo(x + dir[0] * 14 * k + dir[1] * 9 * k, y + dir[1] * 14 * k - dir[0] * 4.5 * k);
+  g.closePath(); g.fillStyle = u.team === 'player' ? '#ffffff' : '#f0cf72'; g.globalAlpha = alpha * 0.85; g.fill();
+  g.globalAlpha = alpha;
 
-  const m0 = ctx.getTransform(); // CSS px -> device px (dpr), before the unit's own transform
+  const m0 = g.getTransform(); // CSS px -> device px (dpr), before the unit's own transform
   const useTristan = isTristanUnit(u) && tristanReady();
   if (useTristan) {
     // Art carries its own 1 px head bob; do not add the engine bob, and never mirror.
     drawTristan(u, now, x, y, a);
     if (a && a.type === 'flash' && now - a.t0 < V.hitFlashMs) {
-      ctx.fillStyle = 'rgba(255,255,255,.45)';
-      ctx.beginPath(); ctx.ellipse(x, y - 28 * k, 16 * k, 34 * k, 0, 0, Math.PI * 2); ctx.fill();
+      g.fillStyle = 'rgba(255,255,255,.45)';
+      g.beginPath(); g.ellipse(x, y - 28 * k, 16 * k, 34 * k, 0, 0, Math.PI * 2); g.fill();
     }
   } else {
-  ctx.translate(x, y - 2 * k + bob);
+  g.translate(x, y - 2 * k + bob);
   const pk = layout.tw / 64; // placeholder / ?art=test sheet coords were authored for a 64-wide tile
-  ctx.scale(pk * flip, pk);
+  g.scale(pk * flip, pk);
   const artOn = ART_TEST && u.companion === 'renaud' && ART_TEST.img.complete && ART_TEST.img.naturalWidth;
   const artF = artOn ? artFrame(u, a, now, isActive) : -1;
   const N = AT.native, natCol = artOn && N && ART_TEST.nat && ART_TEST.nat.complete && ART_TEST.nat.naturalWidth ? N.cols.indexOf(AT.cols[artF]) : -1;
@@ -536,110 +548,110 @@ function drawUnit(u: Unit, now: number) {
     const fy = y + N.footOffsetPx * (layout.tw / 64);
     const X = Math.round(m0.a * x + m0.c * fy + m0.e);
     const Y = Math.round(m0.b * x + m0.d * fy + m0.f) + Math.round(bob * m0.d / s) * s; // bob in whole art px
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, X, Y); ctx.imageSmoothingEnabled = false;
-    if (flip > 0) ctx.scale(-1, 1); // art faces left (same mirroring as the old sheet)
-    ctx.drawImage(artT().nat!, natCol * cw, back ? ch : 0, cw, ch, -ax * s, -ay * s, cw * s, ch * s);
-    ctx.restore();
+    g.save(); g.setTransform(1, 0, 0, 1, X, Y); g.imageSmoothingEnabled = false;
+    if (flip > 0) g.scale(-1, 1); // art faces left (same mirroring as the old sheet)
+    g.drawImage(artT().nat!, natCol * cw, back ? ch : 0, cw, ch, -ax * s, -ay * s, cw * s, ch * s);
+    g.restore();
   } else if (artOn) { // ?art=test: old sheet sprite (attack frames; art faces left, so mirror)
     const f = artF, sc = AT.drawHeightPx / 120, [cw, ch] = AT.cell;
     const ox = -cw / 2 * sc, oy = -126 * sc + 3;
-    ctx.save(); ctx.scale(-1, 1);
-    ctx.drawImage(artT().img, f * cw, back ? ch : 0, cw, ch, ox, oy, cw * sc, ch * sc);
+    g.save(); g.scale(-1, 1);
+    g.drawImage(artT().img, f * cw, back ? ch : 0, cw, ch, ox, oy, cw * sc, ch * sc);
     if (f === AT.frames.windup || f === AT.frames.swing) drawArtWeapon(f, back, AT.placeholderWeapon, sc, ox, oy);
-    ctx.restore();
+    g.restore();
   } else {
   // legs
-  ctx.fillStyle = '#2b2420';
-  ctx.fillRect(-7, -12, 5, 12); ctx.fillRect(2, -12, 5, 12);
+  g.fillStyle = '#2b2420';
+  g.fillRect(-7, -12, 5, 12); g.fillRect(2, -12, 5, 12);
   // weapon behind body when facing away
   const drawWeapon = () => {
-    ctx.lineCap = 'round';
+    g.lineCap = 'round';
     if (u.role === 'knight') {
-      ctx.strokeStyle = '#d9dde3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(12, -22); ctx.lineTo(20, -46); ctx.stroke();
-      ctx.strokeStyle = '#8a6a3e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(8, -20); ctx.lineTo(16, -23); ctx.stroke();
+      g.strokeStyle = '#d9dde3'; g.lineWidth = 3; g.beginPath(); g.moveTo(12, -22); g.lineTo(20, -46); g.stroke();
+      g.strokeStyle = '#8a6a3e'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, -20); g.lineTo(16, -23); g.stroke();
     } else if (u.role === 'sergeant') {
-      ctx.strokeStyle = '#7a5a36'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(12, -6); ctx.lineTo(16, -62); ctx.stroke();
-      ctx.fillStyle = '#d9dde3'; ctx.beginPath(); ctx.moveTo(16, -70); ctx.lineTo(19, -60); ctx.lineTo(13, -60); ctx.closePath(); ctx.fill();
+      g.strokeStyle = '#7a5a36'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(12, -6); g.lineTo(16, -62); g.stroke();
+      g.fillStyle = '#d9dde3'; g.beginPath(); g.moveTo(16, -70); g.lineTo(19, -60); g.lineTo(13, -60); g.closePath(); g.fill();
     } else if (u.role === 'archer') {
-      ctx.strokeStyle = '#7a5a36'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(10, -28, 16, -1.2, 1.2); ctx.stroke();
-      ctx.strokeStyle = '#ddd'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(10 + 16 * Math.cos(-1.2), -28 + 16 * Math.sin(-1.2)); ctx.lineTo(10 + 16 * Math.cos(1.2), -28 + 16 * Math.sin(1.2)); ctx.stroke();
+      g.strokeStyle = '#7a5a36'; g.lineWidth = 2.5; g.beginPath(); g.arc(10, -28, 16, -1.2, 1.2); g.stroke();
+      g.strokeStyle = '#ddd'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(10 + 16 * Math.cos(-1.2), -28 + 16 * Math.sin(-1.2)); g.lineTo(10 + 16 * Math.cos(1.2), -28 + 16 * Math.sin(1.2)); g.stroke();
     } else if (u.role === 'skirmisher') {
-      ctx.strokeStyle = '#d9dde3'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(11, -18); ctx.lineTo(19, -32); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-11, -18); ctx.lineTo(-19, -30); ctx.stroke();
+      g.strokeStyle = '#d9dde3'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(11, -18); g.lineTo(19, -32); g.stroke();
+      g.beginPath(); g.moveTo(-11, -18); g.lineTo(-19, -30); g.stroke();
     }
   };
   if (back) drawWeapon();
   // body / tunic
-  ctx.fillStyle = pal.body; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(-11, -38); ctx.lineTo(11, -38); ctx.lineTo(13, -10); ctx.lineTo(-13, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  g.fillStyle = pal.body; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(-11, -38); g.lineTo(11, -38); g.lineTo(13, -10); g.lineTo(-13, -10); g.closePath(); g.fill(); g.stroke();
   if (u.team === 'player' && !u.templar) { // companions outside the Order: no cross, a plain sash
-    ctx.strokeStyle = P.companionSash; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, -36); ctx.lineTo(11, -13); ctx.stroke();
+    g.strokeStyle = P.companionSash; g.lineWidth = 3; g.beginPath(); g.moveTo(-10, -36); g.lineTo(11, -13); g.stroke();
   } else if (!back) {
     if (u.team === 'player') { // Templar red cross
-      ctx.fillStyle = pal.trim; ctx.fillRect(-2.5, -35, 5, 20); ctx.fillRect(-8, -29, 16, 5);
+      g.fillStyle = pal.trim; g.fillRect(-2.5, -35, 5, 20); g.fillRect(-8, -29, 16, 5);
     } else { // raider sash + trim
-      ctx.strokeStyle = pal.trim; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, -36); ctx.lineTo(11, -13); ctx.stroke();
+      g.strokeStyle = pal.trim; g.lineWidth = 3; g.beginPath(); g.moveTo(-10, -36); g.lineTo(11, -13); g.stroke();
     }
   } else if (u.team === 'player') {
-    ctx.fillStyle = pal.trim; ctx.fillRect(-2.5, -35, 5, 20); ctx.fillRect(-8, -29, 16, 5);
+    g.fillStyle = pal.trim; g.fillRect(-2.5, -35, 5, 20); g.fillRect(-8, -29, 16, 5);
   }
-  ctx.fillStyle = pal.trim; ctx.fillRect(-13, -12, 26, 2.5);
+  g.fillStyle = pal.trim; g.fillRect(-13, -12, 26, 2.5);
   // head
-  ctx.fillStyle = '#d7a77f'; ctx.beginPath(); ctx.arc(0, -44, 6.5, 0, Math.PI * 2); ctx.fill();
+  g.fillStyle = '#d7a77f'; g.beginPath(); g.arc(0, -44, 6.5, 0, Math.PI * 2); g.fill();
   if (u.role === 'knight') { // great helm
-    ctx.fillStyle = '#b8bec6'; ctx.fillRect(-7.5, -53, 15, 15); ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.strokeRect(-7.5, -53, 15, 15);
-    if (!back) { ctx.fillStyle = '#222'; ctx.fillRect(-5, -47, 10, 2); ctx.fillRect(-0.8, -47, 1.6, 6); }
+    g.fillStyle = '#b8bec6'; g.fillRect(-7.5, -53, 15, 15); g.strokeStyle = '#555'; g.lineWidth = 1; g.strokeRect(-7.5, -53, 15, 15);
+    if (!back) { g.fillStyle = '#222'; g.fillRect(-5, -47, 10, 2); g.fillRect(-0.8, -47, 1.6, 6); }
   } else if (u.role === 'sergeant') { // kettle hat
-    ctx.fillStyle = '#9aa1a8'; ctx.beginPath(); ctx.ellipse(0, -48, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -49, 6.5, Math.PI, 0); ctx.fill();
+    g.fillStyle = '#9aa1a8'; g.beginPath(); g.ellipse(0, -48, 11, 3, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(0, -49, 6.5, Math.PI, 0); g.fill();
   } else if (u.role === 'archer') { // hood / turban
-    ctx.fillStyle = u.team === 'player' ? '#efe2c0' : '#3f7a74'; ctx.beginPath(); ctx.arc(0, -47, 7.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+    g.fillStyle = u.team === 'player' ? '#efe2c0' : '#3f7a74'; g.beginPath(); g.arc(0, -47, 7.5, Math.PI * 0.95, Math.PI * 2.05); g.fill();
   } else if (u.role === 'skirmisher') { // wrapped head
-    ctx.fillStyle = pal.trim; ctx.beginPath(); ctx.arc(0, -47, 7, Math.PI, 0); ctx.fill(); ctx.fillRect(-7, -47, 14, 3);
+    g.fillStyle = pal.trim; g.beginPath(); g.arc(0, -47, 7, Math.PI, 0); g.fill(); g.fillRect(-7, -47, 14, 3);
   }
   // shield
   if (u.role === 'knight' || u.role === 'sergeant') {
-    ctx.save(); ctx.translate(back ? 9 : -10, -24);
+    g.save(); g.translate(back ? 9 : -10, -24);
     if (u.team === 'player') {
-      ctx.fillStyle = '#f4efe2'; ctx.beginPath(); ctx.moveTo(-6, -9); ctx.lineTo(6, -9); ctx.lineTo(6, 2); ctx.lineTo(0, 10); ctx.lineTo(-6, 2); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = P.player.trim; ctx.fillRect(-1.3, -8, 2.6, 15); ctx.fillRect(-5, -4, 10, 2.6);
+      g.fillStyle = '#f4efe2'; g.beginPath(); g.moveTo(-6, -9); g.lineTo(6, -9); g.lineTo(6, 2); g.lineTo(0, 10); g.lineTo(-6, 2); g.closePath(); g.fill();
+      g.strokeStyle = '#555'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = P.player.trim; g.fillRect(-1.3, -8, 2.6, 15); g.fillRect(-5, -4, 10, 2.6);
     } else {
-      ctx.fillStyle = P.enemy.accent; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = P.enemy.trim; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.fillStyle = P.enemy.trim; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+      g.fillStyle = P.enemy.accent; g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = P.enemy.trim; g.lineWidth = 1.6; g.stroke();
+      g.fillStyle = P.enemy.trim; g.beginPath(); g.arc(0, 0, 2.5, 0, Math.PI * 2); g.fill();
     }
-    ctx.restore();
+    g.restore();
   }
   if (!back) drawWeapon();
   } // end legacy unit drawing
   // hit flash
   if (a && a.type === 'flash' && now - a.t0 < V.hitFlashMs) {
-    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(-25, -75, 50, 80);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-25, -75, 50, 80);
   }
   } // end placeholder / ?art=test branch
-  ctx.restore();
+  g.restore();
   // hp bar (unflipped). Tristan: just above the cell. Placeholders: the old 64-base height, scaled to the tile.
   const barTop = useTristan ? (ART.anchor[1] + 5) * k : 64 * (layout.tw / 64);
   const bw = 30 * k, bh = 4 * k, bx = x - bw / 2, by = y - barTop + (useTristan ? 0 : bob);
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+  g.globalAlpha = alpha;
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
   const f = u.hp / u.maxHp;
-  ctx.fillStyle = f > 0.5 ? P.hpGood : f > 0.25 ? P.hpMid : P.hpLow; ctx.fillRect(bx, by, bw * f, bh);
+  g.fillStyle = f > 0.5 ? P.hpGood : f > 0.25 ? P.hpMid : P.hpLow; g.fillRect(bx, by, bw * f, bh);
   // status pips (one letter each) above the bar
   const st = Object.keys(u.status || {});
   if (st.length) {
-    ctx.font = `bold ${Math.round(10 * Math.max(0.8, k))}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    g.font = `bold ${Math.round(10 * Math.max(0.8, k))}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const pw = 13 * Math.max(0.8, k), y0 = by - pw * 0.75;
     st.forEach((key, i) => {
       const cx = x + (i - (st.length - 1) / 2) * (pw + 2);
-      ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(cx - pw / 2, y0 - pw / 2, pw, pw);
-      ctx.fillStyle = P.status[key] || '#fff'; ctx.fillText(STATUS[key] ? STATUS[key].pip : '?', cx, y0 + 0.5);
+      g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(cx - pw / 2, y0 - pw / 2, pw, pw);
+      g.fillStyle = P.status[key] || '#fff'; g.fillText(STATUS[key] ? STATUS[key].pip : '?', cx, y0 + 0.5);
     });
-    ctx.textBaseline = 'alphabetic';
+    g.textBaseline = 'alphabetic';
   }
-  ctx.globalAlpha = 1;
+  g.globalAlpha = 1;
 }
 // Turncoat's Eye (Yusuf): dashed line from each raider near him to whoever it means to strike.
 // Recomputed only when the board changes (positions / HP / statuses / whose turn).
@@ -653,20 +665,20 @@ function drawIntents(now: number) {
   const list = currentIntents();
   if (!list.length) return;
   const { k } = layout;
-  ctx.save();
-  ctx.strokeStyle = P.intent; ctx.fillStyle = P.intent; ctx.lineWidth = 2 * k; ctx.setLineDash([5 * k, 4 * k]);
-  ctx.lineDashOffset = -now / 40;
+  g.save();
+  g.strokeStyle = P.intent; g.fillStyle = P.intent; g.lineWidth = 2 * k; g.setLineDash([5 * k, 4 * k]);
+  g.lineDashOffset = -now / 40;
   for (const { from, to } of list) {
     const a = unitScreenPos(from, now), b = unitScreenPos(to, now);
     const ay = a.y - 30 * k, by = b.y - 30 * k;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath(); ctx.moveTo(a.x, ay); ctx.lineTo(b.x, by); ctx.stroke();
+    g.globalAlpha = 0.85;
+    g.beginPath(); g.moveTo(a.x, ay); g.lineTo(b.x, by); g.stroke();
     const ang = Math.atan2(by - ay, b.x - a.x), L = 9 * k;
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(b.x, by); ctx.lineTo(b.x - L * Math.cos(ang - 0.45), by - L * Math.sin(ang - 0.45)); ctx.lineTo(b.x - L * Math.cos(ang + 0.45), by - L * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill();
-    ctx.setLineDash([5 * k, 4 * k]);
+    g.setLineDash([]);
+    g.beginPath(); g.moveTo(b.x, by); g.lineTo(b.x - L * Math.cos(ang - 0.45), by - L * Math.sin(ang - 0.45)); g.lineTo(b.x - L * Math.cos(ang + 0.45), by - L * Math.sin(ang + 0.45)); g.closePath(); g.fill();
+    g.setLineDash([5 * k, 4 * k]);
   }
-  ctx.restore();
+  g.restore();
 }
 const STATUS: Record<string, { pip: string; name: string; text: string }> = {
   wall: { pip: 'W', name: 'Shield Wall', text: 'front dmg ×½, covers adjacent allies' },
@@ -678,7 +690,7 @@ const STATUS: Record<string, { pip: string; name: string; text: string }> = {
 
 function render(now: number) {
   const { w, h } = layout;
-  ctx.clearRect(0, 0, w, h);
+  g.clearRect(0, 0, w, h);
   // highlights
   const hl = new Map();
   const key = (x: number, y: number) => y * S.w + x;
@@ -716,12 +728,12 @@ function render(now: number) {
   for (const f of floats) {
     const t = (now - f.t0) / V.damageFloatMs;
     const p = tileTop(f.x, f.y);
-    ctx.globalAlpha = 1 - Math.max(0, t - 0.6) / 0.4;
-    ctx.font = `bold ${Math.round((f.big ? 24 : 18) * Math.max(0.8, layout.k))}px Georgia, serif`;
-    ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = f.color;
+    g.globalAlpha = 1 - Math.max(0, t - 0.6) / 0.4;
+    g.font = `bold ${Math.round((f.big ? 24 : 18) * Math.max(0.8, layout.k))}px Georgia, serif`;
+    g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = f.color;
     const yy = p.y - 70 * layout.k - t * V.damageFloatRisePx;
-    ctx.strokeText(f.text, p.x, yy); ctx.fillText(f.text, p.x, yy);
-    ctx.globalAlpha = 1;
+    g.strokeText(f.text, p.x, yy); g.fillText(f.text, p.x, yy);
+    g.globalAlpha = 1;
   }
 }
 
@@ -731,12 +743,12 @@ function drawCursor(now: number) {
   const c = tileTop(x, y), tw = layout.tw, k = layout.k;
   const pulse = 0.75 + 0.25 * Math.sin(now * CONFIG.view.cursorPulseSpeed);
   diamond(c.x, c.y, tw * 0.98);
-  ctx.lineWidth = 3 * Math.max(0.8, k); ctx.strokeStyle = `rgba(255,216,90,${pulse})`; ctx.stroke();
+  g.lineWidth = 3 * Math.max(0.8, k); g.strokeStyle = `rgba(255,216,90,${pulse})`; g.stroke();
   // bouncing pointer above the tile (FFTA-style)
   const u = G.unitAt(S, x, y);
   const top = c.y - (u ? (isTristanUnit(u) ? (ART.anchor[1] + 8) * k : 70 * (layout.tw / 64)) : 18 * k) - Math.abs(Math.sin(now * 0.006)) * 6 * k;
-  ctx.beginPath(); ctx.moveTo(c.x, top + 10 * k); ctx.lineTo(c.x - 7 * k, top); ctx.lineTo(c.x + 7 * k, top); ctx.closePath();
-  ctx.fillStyle = '#ffd85a'; ctx.fill(); ctx.strokeStyle = '#3a2a00'; ctx.lineWidth = 1.5; ctx.stroke();
+  g.beginPath(); g.moveTo(c.x, top + 10 * k); g.lineTo(c.x - 7 * k, top); g.lineTo(c.x + 7 * k, top); g.closePath();
+  g.fillStyle = '#ffd85a'; g.fill(); g.strokeStyle = '#3a2a00'; g.lineWidth = 1.5; g.stroke();
 }
 // FFTA2-style facing picker: four arrows on the ground around the unit
 function facingArrowPos(u: Unit, d: number) {
@@ -750,35 +762,28 @@ function drawFacingArrows(u: Unit, now: number) {
     const len = Math.hypot(v[0], v[1]), ux = v[0] / len, uy = v[1] / len;
     const sel = u.facing === d;
     const sz = (sel ? 15 + 2 * Math.sin(now * 0.008) : 12) * k;
-    ctx.beginPath();
-    ctx.moveTo(p.x + ux * sz, p.y + uy * sz);
-    ctx.lineTo(p.x - ux * sz * 0.6 - uy * sz, p.y - uy * sz * 0.6 + ux * sz);
-    ctx.lineTo(p.x - ux * sz * 0.6 + uy * sz, p.y - uy * sz * 0.6 - ux * sz);
-    ctx.closePath();
-    ctx.fillStyle = sel ? '#ffd85a' : 'rgba(255,255,255,.55)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    g.beginPath();
+    g.moveTo(p.x + ux * sz, p.y + uy * sz);
+    g.lineTo(p.x - ux * sz * 0.6 - uy * sz, p.y - uy * sz * 0.6 + ux * sz);
+    g.lineTo(p.x - ux * sz * 0.6 + uy * sz, p.y - uy * sz * 0.6 - ux * sz);
+    g.closePath();
+    g.fillStyle = sel ? '#ffd85a' : 'rgba(255,255,255,.55)'; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.stroke();
     if (C.facingArrowLabels && DIR_ARM[d]) { // which pad button gives this facing
       const lx = p.x + ux * 25 * k, ly = p.y + uy * 25 * k, r = 8 * k;
-      ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.fillStyle = sel ? '#8a6a2a' : 'rgba(13,12,18,.8)'; ctx.fill();
-      ctx.strokeStyle = sel ? '#ffd85a' : 'rgba(216,196,143,.7)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = sel ? '#fff' : '#ffd85a'; ctx.font = `${Math.round(9 * k)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(ARM_GLYPH[DIR_ARM[d]], lx, ly + 0.5 * k); ctx.textBaseline = 'alphabetic';
+      g.beginPath(); g.arc(lx, ly, r, 0, Math.PI * 2); g.fillStyle = sel ? '#8a6a2a' : 'rgba(13,12,18,.8)'; g.fill();
+      g.strokeStyle = sel ? '#ffd85a' : 'rgba(216,196,143,.7)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = sel ? '#fff' : '#ffd85a'; g.font = `${Math.round(9 * k)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(ARM_GLYPH[DIR_ARM[d]], lx, ly + 0.5 * k); g.textBaseline = 'alphabetic';
     }
   }
 }
 
-// The v0.14 hand-drawn Canvas2D drawing above, behind the Renderer contract (src/render/Renderer.ts).
-// M2 swaps this for our own WebGL2 renderer (and a Canvas2D fallback) without touching the rules.
-const legacyCanvasRenderer: Renderer = {
-  backend: 'canvas2d-legacy',
-  resize() { resize(); return { width: layout.w, height: layout.h, dpr: layout.dpr }; },
-  frame(now: number) {
-    if (cam.follow) { cam.x += (cam.tx - cam.x) * V.camFollow; cam.y += (cam.ty - cam.y) * V.camFollow; if (Math.abs(cam.tx - cam.x) < 0.5) cam.follow = false; }
-    applyCam(); render(now);
-  },
-};
-// the engine's frame loop drives the renderer, then the UI chrome (pad layout follows the input mode)
-const frameLoop = createLoop((now) => { legacyCanvasRenderer.frame(now); syncPad(); });
+function paintBattle(r: Renderer, now: number) {
+  g = r.beginFrame();
+  try { render(now); }
+  finally { r.endFrame(); }
+}
 
 // ---------------------------------------------------------------- picking
 function pointInDiamond(px: number, py: number, cx: number, cy: number, tw: number) {
@@ -814,24 +819,6 @@ function pickTile(px: number, py: number) {
   }
   return null;
 }
-
-let down: { x: number; y: number; cx: number; cy: number; drag: boolean } | null = null;
-cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, drag: false }; e.preventDefault(); });
-cv.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (!down.drag && Math.hypot(dx, dy) > V.dragThresholdPx) down.drag = true;
-  if (down.drag) { cam.follow = false; cam.x = down.cx + dx; cam.y = down.cy + dy; applyCam(); }
-});
-cv.addEventListener('pointercancel', () => { down = null; });
-cv.addEventListener('pointerup', (e) => {
-  if (!down) return;
-  const wasDrag = down.drag;
-  down = null;
-  if (wasDrag) return;
-  const r = cv.getBoundingClientRect();
-  onCanvasTap(e.clientX - r.left, e.clientY - r.top);
-});
 
 // ---------------------------------------------------------------- player input (FFTA2-style state machine)
 // modes: busy | menu | actmenu | free | move | target | confirm | facing
@@ -965,6 +952,30 @@ function pressA() {
   }
 }
 
+function pressMenu() {
+  if (creatorOpen() || picker) return;
+  if (!isPlayerTurn()) return;
+  if (ui.mode === 'free') openMenu();
+}
+function cycleUnit(step: number) {
+  if (picker || creatorOpen() || !isPlayerTurn() || ui.mode === 'confirm' || ui.mode === 'facing') return;
+  const list = G.previewOrder(S);
+  if (!list.length) return;
+  let cur = list.findIndex((u) => u.x === ui.cursor.x && u.y === ui.cursor.y);
+  if (cur < 0) cur = 0;
+  else cur = (cur + step + list.length) % list.length;
+  const u = list[cur];
+  if (ui.mode === 'menu' || ui.mode === 'actmenu') ui.mode = 'free';
+  setCursor(u.x, u.y);
+}
+function panCamera(dx: number, dy: number) {
+  if (!layout) return;
+  cam.follow = false;
+  cam.x += dx; cam.y += dy;
+  applyCam();
+}
+function stepZoom(dir: number) { zoomExtra += dir; if (layout) resize(); }
+
 function pressB() {
   if (picker) { if (pickerBusy()) return; return pickerBack(); } // one screen back
   if (!isPlayerTurn()) return;
@@ -1065,48 +1076,17 @@ async function doPlayerAttack(t: Unit) {
 
 function playerEnd() { ui.mode = 'busy'; G.endTurn(S); updatePanel(); setTimeout(nextTurn, 150); }
 
-// ---------------------------------------------------------------- on-screen pad + keyboard
-function bindHold(el: HTMLElement, fn: ()=>void) {
-  let t1: ReturnType<typeof setTimeout> | null = null, t2: ReturnType<typeof setInterval> | null = null;
-  const stop = () => { if (t1) clearTimeout(t1); if (t2) clearInterval(t2); t1 = t2 = null; el.classList.remove('held'); };
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); stop(); el.classList.add('held');
-    try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
-    fn(); t1 = setTimeout(() => { t2 = setInterval(fn, C.repeatRateMs); }, C.repeatDelayMs);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, stop);
-}
-function bindPress(el: HTMLElement, fn: ()=>void) {
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('held'); fn(); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => el.classList.remove('held'));
-}
-// cross arms → grid directions from config (both the map-cursor and the facing layer)
+// ---------------------------------------------------------------- on-screen pad glyphs (the input layer owns the buttons)
 const ARM_GLYPH: Record<string, string> = { up: '▲', right: '▶', down: '▼', left: '◀' };
 const DIR_ARM: Record<number, string> = {}; for (const [arm, d] of Object.entries(C.padCross)) DIR_ARM[d] = arm;
 const PAD_CROSS = C.padCross as Record<string, number>;
 document.querySelectorAll<HTMLElement>('#dpad .lay-map [data-arm]').forEach((b) => { b.dataset.dir = String(PAD_CROSS[b.dataset.arm!]); });
 document.querySelectorAll<HTMLElement>('#dpad .lay-face [data-arm]').forEach((b) => { b.dataset.face = String(PAD_CROSS[b.dataset.arm!]); });
-document.querySelectorAll<HTMLElement>('#dpad [data-dir]').forEach((b) => bindHold(b, () => pressDir(Number(b.dataset.dir))));
-document.querySelectorAll<HTMLElement>('#dpad [data-step]').forEach((b) => bindHold(b, () => pressStep(Number(b.dataset.step))));
-document.querySelectorAll<HTMLElement>('#dpad [data-face]').forEach((b) => bindPress(b, () => pressDir(Number(b.dataset.face))));
 document.documentElement.style.setProperty('--pad-ms', C.padMorphMs + 'ms');
 document.documentElement.style.setProperty('--pad-dim', String(C.padDimOpacity));
-bindPress($('btnA'), pressA);
-bindPress($('btnB'), pressB);
 document.documentElement.style.setProperty('--dpad', C.dpadSizePx + 'px');
 document.documentElement.style.setProperty('--ab', C.abSizePx + 'px');
 document.documentElement.style.setProperty('--menu-h', C.menuItemHeightPx + 'px');
-
-if (C.keyboard) {
-  const KEYS = { ArrowUp: C.padCross.up, KeyW: C.padCross.up, ArrowRight: C.padCross.right, KeyD: C.padCross.right, ArrowDown: C.padCross.down, KeyS: C.padCross.down, ArrowLeft: C.padCross.left, KeyA: C.padCross.left };
-  let last = 0;
-  window.addEventListener('keydown', (e) => {
-    if (creatorOpen()) { creatorKey(e); return; }
-    if (e.code in KEYS) { e.preventDefault(); const now = performance.now(); if (e.repeat && now - last < C.repeatRateMs) return; last = now; pressDir(KEYS[e.code as keyof typeof KEYS]); }
-    else if (['KeyZ', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); if (!e.repeat) pressA(); }
-    else if (['KeyX', 'Escape', 'Backspace'].includes(e.code)) { e.preventDefault(); if (!e.repeat) pressB(); }
-  });
-}
 // ---------------------------------------------------------------- shared sequences
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function animateMove(u: Unit, path: Pos[]) {
@@ -1394,17 +1374,72 @@ onTap($('ov-list'), '[data-pick]', (b) => {
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 
-window.addEventListener('resize', () => legacyCanvasRenderer.resize());
+renderer = createRenderer(cv, {
+  prefer: params.get('renderer'),
+  onFallback(next, reason) {
+    console.warn('WebGL2 gave up (' + reason + '); Canvas2D is drawing.');
+    renderer = next;
+    cv = next.canvas;
+    input?.setCanvas(cv);
+    if (layout) resize();
+  },
+});
+cv = renderer.canvas;
+
+const battle = createBattleScene({
+  cam, applyCam, pressDir, pressA, pressB, pressMenu, cycleUnit,
+  pan: panCamera, zoom: stepZoom, tap: onCanvasTap, paint: paintBattle,
+});
+input = createInput({
+  canvas: cv, pad: $('dpad'), confirm: $('btnA'), back: $('btnB'),
+  swallowKey(e) {
+    if (creatorOpen()) { creatorKey(e); return true; }
+    const t = e.target as HTMLElement | null;
+    return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
+  },
+});
+input.onAction((e) => battle.input?.(e));
+input.onTap((t) => battle.tap?.(t));
+input.onPan(panCamera);
+input.onZoom(stepZoom);
+
+const fpsEl = debugFps ? Object.assign(document.createElement('div'), { id: 'fps' }) : null;
+if (fpsEl) $('stage').appendChild(fpsEl);
+let fpsPrev = 0, fpsN = 0, fpsAcc = 0, fpsT = 0;
+function sampleFps(now: number) {
+  if (!fpsEl) return;
+  if (fpsPrev) { fpsN++; fpsAcc += now - fpsPrev; }
+  fpsPrev = now;
+  if (!fpsT) fpsT = now;
+  if (now - fpsT >= CONFIG.render.fpsSampleMs && fpsN) {
+    const avg = fpsAcc / fpsN;
+    fpsEl.textContent = `${(1000 / avg).toFixed(0)} fps  ${avg.toFixed(1)} ms`;
+    fpsN = 0; fpsAcc = 0; fpsT = now;
+  }
+}
+
+window.addEventListener('resize', () => { if (layout) resize(); });
 
 if (missionParam && hero) reset(missionParam.map, { mission: missionParam }); // ?mission= (tests) skips the board
 else if (mapParam) reset(mapParam.id);      // ?map= skips the title screen
 else { reset(mapId, { start: false }); openPicker('title'); }
-legacyCanvasRenderer.resize();
+resize();
+const frameLoop = createLoop((now) => {
+  input.poll(now);
+  battle.update(0, now);
+  battle.draw(renderer, now);
+  syncPad();
+  sampleFps(now);
+});
 frameLoop.start();
 
 // ---------------------------------------------------------------- test/debug hook
 (window as unknown as { __outremer: unknown }).__outremer = {
-  get renderer() { return legacyCanvasRenderer.backend; },
+  get renderer() { return renderer.backend; },
+  get frameStats() { return renderer.stats; },
+  get scene() { return battle.id; },
+  loseContext() { if (renderer instanceof WebGL2Renderer) renderer.loseContextForTest(); },
+  restoreContext() { if (renderer instanceof WebGL2Renderer) renderer.restoreContextForTest(); },
   get state() { return S; }, get hero() { return hero; }, get creator() { return creatorState(); }, get mode() { return ui.mode; }, get mapId() { return mapId; },
   get picker() { return picker ? { kind: picker.kind, index: picker.index, items: picker.items.map((it) => it.label) } : null; }, get cursor() { return { ...ui.cursor }; },
   get menuIndex() { return ui.menuIndex; }, get lastResult() { return lastResult; },

@@ -1,11 +1,13 @@
-// Renderer contract. Outremer draws with its own renderer (D-00241): a homemade WebGL2 sprite renderer arrives
-// in M2, with a Canvas2D fallback for weak or old mobile GPUs. Nothing outside src/render/ talks to a canvas
-// context directly once M2 lands; in M1 the v0.14 hand-drawn UI sits behind this interface as the
-// 'canvas2d-legacy' backend (src/main.ts, LegacyCanvasRenderer).
+// Renderer contract. Outremer draws with its own renderer (D-00241): a homemade WebGL2 batch
+// (src/render/gl2.ts) and a Canvas2D fallback (src/render/canvas2d.ts) behind the same surface.
+// Nothing outside src/render/ talks to a canvas context. The battle scene paints through Gfx
+// (src/render/gfx.ts) in back-to-front iso order; both backends turn that into pixels.
 //
 // Rules modules (game, ai, hero, party, missions, maps, config) never import from here.
 
-export type RendererBackend = 'canvas2d-legacy' | 'canvas2d' | 'webgl2';
+import type { Gfx } from './gfx';
+
+export type RendererBackend = 'canvas2d' | 'webgl2';
 
 export interface Viewport {
   /** canvas size in CSS px */
@@ -15,7 +17,7 @@ export interface Viewport {
   dpr: number;
 }
 
-/** One sprite draw: a rectangle of a texture atlas placed in device px (M2). */
+/** One sprite from the texture atlas, in CSS px. The WebGL batch uses the same atlas. */
 export interface SpriteDraw {
   atlas: string;
   sx: number; sy: number; sw: number; sh: number;
@@ -27,13 +29,23 @@ export interface SpriteDraw {
   tint?: string;
 }
 
+export interface RendererStats {
+  /** triangles submitted last frame (0 on the Canvas2D backend, which does not tessellate) */
+  triangles: number;
+  /** times the atlas texture was reuploaded */
+  atlasUploads: number;
+}
+
 export interface Renderer {
   readonly backend: RendererBackend;
+  readonly canvas: HTMLCanvasElement;
+  readonly stats: RendererStats;
   /** the canvas changed size or DPR */
   resize(): Viewport;
-  /** draw one frame of whatever the current scene hands over */
-  frame(now: number): void;
-  /** WebGL2 context loss / Canvas2D fallback switch (M2); legacy backend: no-op */
-  contextLost?(): void;
-  destroy?(): void;
+  /** start a frame; paint into the returned surface, then endFrame() */
+  beginFrame(): Gfx;
+  endFrame(): void;
+  /** WebGL context loss hook. Canvas2D: no-op. Recovery is internal; a failed restore swaps backends. */
+  contextLost(): void;
+  destroy(): void;
 }
