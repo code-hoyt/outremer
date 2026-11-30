@@ -55,11 +55,24 @@ const top1 = await O(() => document.querySelector('#overlay .card').scrollTop);
 console.log(`board drags ignored (card scrollable: ${scrollable}, scrollTop ${top0} → ${top1})`);
 
 // --- skirmish: tap → confirm (not a battle); a fast second tap is swallowed; B goes back to the board on that item
-await tap('#m-skirmish-ridge'); assert((await kind()) === 'confirm', 'skirmish tap opens "Begin mission?"');
-// Immediate second press (force: no actionability delay). A slow hit-test wait was landing
-// this tap after confirmDebounceMs on CI, so it was no longer the double tap the test means.
-await page.locator('#confirm-yes').tap({ force: true }); await page.waitForTimeout(40);
-assert((await kind()) === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through)');
+// CDP touches, not locator.tap(): opening the confirm dialog replaces the button that was
+// hit, and Playwright can spend longer than confirmDebounceMs finishing that tap. The second
+// press has to be a separate gesture a few dozen milliseconds later, still inside the window.
+const touchSel = async (sel) => {
+  const b = await page.locator(sel).boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
+await touchSel('#m-skirmish-ridge');
+await waitPicker('confirm');
+await page.waitForTimeout(40);
+await touchSel('#confirm-yes');
+await page.waitForTimeout(40);
+{
+  const still = await picker();
+  assert(still && still.kind === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through): ' + JSON.stringify(still));
+}
 assert((await page.textContent('#ov-title')) === 'BEGIN MISSION?' && (await page.textContent('#ov-text')).includes('Skirmish: The Ridge'), 'confirm names the battle');
 let p = await picker(); assert(p.items[0].startsWith('Yes') && p.items[1] === 'No' && p.index === 0, 'Yes / No, Yes highlighted ' + JSON.stringify(p));
 await settle(); await tap('#btnB'); p = await picker();

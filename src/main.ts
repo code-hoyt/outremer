@@ -1441,7 +1441,7 @@ frameLoop.start();
   loseContext() { if (renderer instanceof WebGL2Renderer) renderer.loseContextForTest(); },
   restoreContext() { if (renderer instanceof WebGL2Renderer) renderer.restoreContextForTest(); },
   get state() { return S; }, get hero() { return hero; }, get creator() { return creatorState(); }, get mode() { return ui.mode; }, get mapId() { return mapId; },
-  get picker() { return picker ? { kind: picker.kind, index: picker.index, items: picker.items.map((it) => it.label) } : null; }, get cursor() { return { ...ui.cursor }; },
+  get picker() { return picker ? { kind: picker.kind, index: picker.index, age: performance.now() - picker.at, items: picker.items.map((it) => it.label) } : null; }, get cursor() { return { ...ui.cursor }; },
   get menuIndex() { return ui.menuIndex; }, get lastResult() { return lastResult; },
   get camSettled() { return !cam.follow; }, get padMode() { return padMode(); },
   get ability() { return ui.ability; }, get target() { return ui.target ? ui.target.id : null; },

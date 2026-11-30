@@ -30,6 +30,15 @@ const REPEATS = new Set<InputAction>([
   'nextUnit', 'prevUnit',
 ]);
 
+// A touch is followed by a compatibility mouse event. On a phone that click can land on whatever
+// was just drawn under the finger (the "Yes, begin" button) and slip past the confirm debounce.
+let suppressMouseUntil = 0;
+export function acceptPointer(e: { pointerType: string }): boolean {
+  const now = performance.now();
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') suppressMouseUntil = now + 700;
+  return !(e.pointerType === 'mouse' && now < suppressMouseUntil);
+}
+
 /** Dominant 4-way direction of a stick, or null inside the deadzone. Y+ is down, matching the Gamepad API. */
 export function stickArm(x: number, y: number, deadzone: number): 'up' | 'right' | 'down' | 'left' | null {
   if (Math.hypot(x, y) < deadzone) return null;
@@ -158,6 +167,7 @@ function attachPad(
   const press = (el: HTMLElement, action: InputAction) => {
     const stop = () => { el.classList.remove('held'); release(action, 'touch'); };
     const down = (e: PointerEvent) => {
+      if (!acceptPointer(e)) return;
       if ((el.closest('#dpad') as HTMLElement | null)?.classList.contains('off') && el.closest('#dpad')) return;
       if ((el.closest('#ab') as HTMLElement | null)?.classList.contains('off')) return;
       e.preventDefault();
@@ -198,6 +208,7 @@ function attachCanvas(
     return p.length < 2 ? 0 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   };
   const down = (e: PointerEvent) => {
+    if (!acceptPointer(e)) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.preventDefault();
     if (ptrs.size >= 2) { drag = null; pinch0 = dist(); return; }
