@@ -4,8 +4,9 @@
 // heights[y][x]: integer height levels (0 = ground). terrain[y][x]: key into CONFIG.terrain.
 // deployment: [role, x, y, facing]   facing: 0=N(-y) 1=E(+x) 2=S(+y) 3=W(-x)
 // Objective on every map for now: defeat all enemies.
+import type { MapDef } from './types';
 
-export const MAPS = [
+export const MAPS: MapDef[] = [
   {
     id: 'ridge',
     name: 'The Ridge',
@@ -123,7 +124,7 @@ export const MAPS = [
     // A shallow river (terrain f, cost 2) runs north-south at x = 3-4; one stone ford (road) crosses it at
     // rows 3-4. West bank: open grass, rocky corners. East bank: the ground rises to the chapel (height 2-3),
     // climbed by stairs on the north and south flanks and a road ramp in the middle. Wren's stepping stones
-    // (CONFIG.campaign.finale.wrenShortcut) are added only when she is fielded. Passes tools/reach.mjs.
+    // (CONFIG.campaign.finale.wrenShortcut) are added only when she is fielded. Passes tools/reach.ts.
     heights: [
       [0, 0, 0, 0, 0, 1, 2, 3],
       [0, 1, 0, 0, 0, 1, 2, 3],
@@ -154,9 +155,9 @@ export const MAPS = [
 
 // maps offered as skirmishes / in the map picker (mission-only maps are left out)
 export const skirmishMaps = () => MAPS.filter((m) => !m.missionOnly);
-export const mapById = (id) => MAPS.find((m) => m.id === id) || null;
+export const mapById = (id: string): MapDef | null => MAPS.find((m) => m.id === id) || null;
 // accepts an id ('breach') or a 1-based number ('2')
-export function resolveMap(key) {
+export function resolveMap(key: string | number | null | undefined): MapDef | null {
   if (key == null || key === '') return null;
   const n = Number(key);
   if (Number.isInteger(n) && n >= 1 && n <= MAPS.length) return MAPS[n - 1];

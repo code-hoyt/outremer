@@ -1,0 +1,33 @@
+{
+  "name": "outremer",
+  "version": "0.15.0",
+  "private": true,
+  "type": "module",
+  "description": "Outremer: an isometric tactics game (TypeScript, own engine layer and renderer).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 8765 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:golden": "vitest run tests/golden",
+    "golden:record": "tsx tests/golden/record.ts",
+    "sim": "tsx tools/sim.ts",
+    "sim:parity": "tsx tools/sim-parity.ts",
+    "reach": "tsx tools/reach.ts",
+    "e2e": "node tests/e2e/run.mjs",
+    "ci": "npm run typecheck && npm test && npm run sim:parity && npm run build && npm run e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

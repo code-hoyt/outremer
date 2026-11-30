@@ -1,41 +1,42 @@
 // Outremer — quest catalog (source of truth).
 //
 // Approved and drafted quests for the real game live here. The live prototype still
-// reads src/missions.js and does not import this file yet. When Chapter 1 is built,
+// reads src/missions.ts and does not import this file yet. When Chapter 1 is built,
 // import from this module rather than forking a second list.
 //
 // How to add a quest: draft the chapter set in docs/drafts/, wait for Cletus to
 // approve it (D-00228), then add one entry per quest here and update the Quest
 // Index Page from this file. Status moves draft → approved → built once the
 // quest is in the game. Exact coin and AP amounts stay "TBD" until they are set
-// in src/config.js. Do not invent numbers. See docs/QUEST-GUIDE.md.
+// in src/config.ts. Do not invent numbers. See docs/QUEST-GUIDE.md.
 
-/**
- * @typedef {"story" | "side" | "hunt" | "hidden"} QuestType
- * @typedef {"approved" | "draft" | "built"} QuestStatus
- *
- * @typedef {object} QuestRewards
- * @property {"TBD" | number} coin
- * @property {"TBD" | number} ap
- * @property {string[]} items  Unique authored rewards only (e.g. the Tempered Sword).
- *
- * @typedef {object} Quest
- * @property {string} id
- * @property {string} name
- * @property {number} chapter
- * @property {QuestType} type
- * @property {string | null} client  Writ client label, or null when none is locked.
- * @property {string} objective
- * @property {string} unlock
- * @property {string | null} [map]
- * @property {string | null} [follows]  Parent quest id, when this is a follow-up or hidden node.
- * @property {QuestRewards} rewards
- * @property {QuestStatus} status
- * @property {string[]} decisions
- * @property {string} notes
- */
+export type QuestType = 'story' | 'side' | 'hunt' | 'hidden';
+export type QuestStatus = 'approved' | 'draft' | 'built';
+export interface QuestRewards {
+  coin: 'TBD' | number;
+  ap: 'TBD' | number;
+  /** Unique authored rewards only (e.g. the Tempered Sword). */
+  items: string[];
+}
+export interface Quest {
+  id: string;
+  name: string;
+  chapter: number;
+  type: QuestType;
+  /** Writ client label, or null when none is locked. */
+  client: string | null;
+  objective: string;
+  unlock: string;
+  map?: string | null;
+  /** Parent quest id, when this is a follow-up or hidden node. */
+  follows?: string | null;
+  rewards: QuestRewards;
+  status: QuestStatus;
+  decisions: string[];
+  notes: string;
+}
 
-export const QUESTS = [
+export const QUESTS: Quest[] = [
   {
     id: "ch1-castle-prologue",
     name: "Castle Prologue",
@@ -48,7 +49,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00229"],
-    notes: "Working catalog name from the locked Chapter 1 scope beat; the official quest title is not locked. The cellar fight is the tutorial. Coin and AP amounts are not set in src/config.js.",
+    notes: "Working catalog name from the locked Chapter 1 scope beat; the official quest title is not locked. The cellar fight is the tutorial. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-first-fight",
@@ -62,7 +63,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00214", "D-00227", "D-00229"],
-    notes: "Working catalog name from the locked Act 1 beat; the official quest title is not locked. The map is not locked. This rescue fight happens before the writ-board opens; Tusks in the Barley and Tithe Thieves unlock after Wolves on the Mill Road is cleared, not after this fight (D-00240). The Fiend's spawn kind (Imps or Wretches) is also still an or. Coin and AP amounts are not set in src/config.js.",
+    notes: "Working catalog name from the locked Act 1 beat; the official quest title is not locked. The map is not locked. This rescue fight happens before the writ-board opens; Tusks in the Barley and Tithe Thieves unlock after Wolves on the Mill Road is cleared, not after this fight (D-00240). The Fiend's spawn kind (Imps or Wretches) is also still an or. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-wolves-on-the-mill-road",
@@ -76,7 +77,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00218", "D-00222", "D-00229", "D-00234", "D-00240"],
-    notes: "The first job on the board. Clearing it unlocks Tusks in the Barley and Tithe Thieves (D-00240). When the writ-board itself opens (relative to the opening story beats) is not locked. No Chapter 1 side writ is time-sensitive or missable (D-00220). Coin and AP amounts are not set in src/config.js.",
+    notes: "The first job on the board. Clearing it unlocks Tusks in the Barley and Tithe Thieves (D-00240). When the writ-board itself opens (relative to the opening story beats) is not locked. No Chapter 1 side writ is time-sensitive or missable (D-00220). Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-tusks-in-the-barley",
@@ -90,7 +91,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00222", "D-00223", "D-00224", "D-00225", "D-00226", "D-00229", "D-00234", "D-00240"],
-    notes: "A Cyanwolf / Wanted!-style marked-beast hunt, posted by a farming village whose fields the boar keeps tearing up. The boar is a huge wild mundane beast: high HP, slower than a wolf, a tusk charge that knocks a unit back, and a short frenzy (faster, hits harder) once wounded. No adds. Exact boar numbers stay open. Unlocks after Wolves on the Mill Road is cleared (D-00240). Coin and AP amounts are not set in src/config.js.",
+    notes: "A Cyanwolf / Wanted!-style marked-beast hunt, posted by a farming village whose fields the boar keeps tearing up. The boar is a huge wild mundane beast: high HP, slower than a wolf, a tusk charge that knocks a unit back, and a short frenzy (faster, hits harder) once wounded. No adds. Exact boar numbers stay open. Unlocks after Wolves on the Mill Road is cleared (D-00240). Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-tithe-thieves",
@@ -104,7 +105,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00219", "D-00222", "D-00229", "D-00234", "D-00240"],
-    notes: "Clearing this writ unlocks the follow-up What the Thieves Left Behind, even if that is before The Missing Patrol opens. Unlocks after Wolves on the Mill Road is cleared (D-00240). Coin and AP amounts are not set in src/config.js.",
+    notes: "Clearing this writ unlocks the follow-up What the Thieves Left Behind, even if that is before The Missing Patrol opens. Unlocks after Wolves on the Mill Road is cleared (D-00240). Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-the-missing-patrol",
@@ -118,7 +119,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00211", "D-00212", "D-00213", "D-00215", "D-00229", "D-00234"],
-    notes: "Chapter 1's one multi-part mission, and an Eighth Day writ (D-00215). Opening this quest unlocks The Castellan's Toll and Lost Sheep. Completing it (you cannot return to town between legs) unlocks the hidden chapel node. The chapel's unique rewards are listed on The Chapel in the Brambles, not here. The exact state of the camp (under attack, abandoned, or ambushed) is not picked. The rest of the Chapter 1 map nodes are still to be set. Coin and AP amounts are not set in src/config.js.",
+    notes: "Chapter 1's one multi-part mission, and an Eighth Day writ (D-00215). Opening this quest unlocks The Castellan's Toll and Lost Sheep. Completing it (you cannot return to town between legs) unlocks the hidden chapel node. The chapel's unique rewards are listed on The Chapel in the Brambles, not here. The exact state of the camp (under attack, abandoned, or ambushed) is not picked. The rest of the Chapter 1 map nodes are still to be set. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-the-chapel-in-the-brambles",
@@ -140,7 +141,7 @@ export const QUESTS = [
     },
     status: "approved",
     decisions: ["D-00211", "D-00212", "D-00213", "D-00216", "D-00217", "D-00221", "D-00229", "D-00232", "D-00234"],
-    notes: "Chapter 1's only mythology hook. A player who skips The Missing Patrol may finish the chapter with no mythology, and that is acceptable. The fragment reveals only that the Ifriti exist and keep an older covenant with the same God; it must not hint at an earlier crossing, name later figures, spell out covenant terms, or lock the eighth-day founding. The sword's exact stats stay open. Coin and AP amounts are not set in src/config.js.",
+    notes: "Chapter 1's only mythology hook. A player who skips The Missing Patrol may finish the chapter with no mythology, and that is acceptable. The fragment reveals only that the Ifriti exist and keep an older covenant with the same God; it must not hint at an earlier crossing, name later figures, spell out covenant terms, or lock the eighth-day founding. The sword's exact stats stay open. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-the-castellans-toll",
@@ -154,7 +155,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00222", "D-00229", "D-00234"],
-    notes: "Unlocks when The Missing Patrol opens, not when it is cleared. When the patrol quest itself opens is not locked. Coin and AP amounts are not set in src/config.js.",
+    notes: "Unlocks when The Missing Patrol opens, not when it is cleared. When the patrol quest itself opens is not locked. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-lost-sheep",
@@ -168,7 +169,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00222", "D-00229", "D-00234"],
-    notes: "Unlocks when The Missing Patrol opens, not when it is cleared. When the patrol quest itself opens is not locked. Coin and AP amounts are not set in src/config.js.",
+    notes: "Unlocks when The Missing Patrol opens, not when it is cleared. When the patrol quest itself opens is not locked. Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-what-the-thieves-left-behind",
@@ -183,7 +184,7 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00219", "D-00222", "D-00229", "D-00234"],
-    notes: "Chapter 1's one follow-up, counted within the six side missions. No new client; this is still an Abbey Steward job. It can unlock before The Missing Patrol opens. Unmissable (D-00220). Coin and AP amounts are not set in src/config.js.",
+    notes: "Chapter 1's one follow-up, counted within the six side missions. No new client; this is still an Abbey Steward job. It can unlock before The Missing Patrol opens. Unmissable (D-00220). Coin and AP amounts are not set in src/config.ts.",
   },
   {
     id: "ch1-saint-caller-calling-for-aid",
@@ -197,8 +198,8 @@ export const QUESTS = [
     rewards: { coin: "TBD", ap: "TBD", items: [] },
     status: "approved",
     decisions: ["D-00227", "D-00229", "D-00234"],
-    notes: "Vorgath is an invented name, like Sulthrane, and he serves Sulthrane. Approved look and fight: an iron-and-ash war captain with a siege spear, a slam attack, and one spawn wave. Distinct from Sulthrane (no broken crown, torn veil, or counterfeit gold) and from later Demons; a clear step up from the opening Fiend. Exact stats stay open. This is a story call, not a writ, and no client label is locked. Coin and AP amounts are not set in src/config.js.",
+    notes: "Vorgath is an invented name, like Sulthrane, and he serves Sulthrane. Approved look and fight: an iron-and-ash war captain with a siege spear, a slam attack, and one spawn wave. Distinct from Sulthrane (no broken crown, torn veil, or counterfeit gold) and from later Demons; a clear step up from the opening Fiend. Exact stats stay open. This is a story call, not a writ, and no client label is locked. Coin and AP amounts are not set in src/config.ts.",
   },
 ];
 
-export const questById = (id) => QUESTS.find((q) => q.id === id) || null;
+export const questById = (id: string): Quest | null => QUESTS.find((q) => q.id === id) || null;

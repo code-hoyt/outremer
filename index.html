@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Outremer — prototype</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23ece6d6'/><path d='M6 2h4v4h4v4h-4v4H6v-4H2V6h4z' fill='%23b8141c'/></svg>" />
-  <link rel="stylesheet" href="style.css?v=0.14.2" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="app">
@@ -37,7 +37,7 @@
         <!-- context-aware d-pad: one fixed footprint, three layers that cross-fade (see controls.pad* in config) -->
         <div id="dpad" class="off" data-mode="off" aria-label="D-pad">
           <div class="lay lay-map on" aria-label="move cursor">
-            <!-- classic cross; which iso direction each arm moves is CONFIG.controls.padCross (main.js sets data-dir) -->
+            <!-- classic cross; which iso direction each arm moves is CONFIG.controls.padCross (src/main.ts sets data-dir) -->
             <button data-arm="up" class="arm u" aria-label="cursor up (up-right on the map)">▲</button>
             <button data-arm="right" class="arm r" aria-label="cursor right (down-right on the map)">▶</button>
             <button data-arm="down" class="arm d" aria-label="cursor down (down-left on the map)">▼</button>
@@ -65,6 +65,6 @@
     <!-- character creation wizard (src/create.js): full screen, touch-first; no battle pad here -->
     <div id="create" class="hidden" aria-label="Create your hero"></div>
   </div>
-  <script type="module" src="src/main.js?v=0.14.2"></script>
+  <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

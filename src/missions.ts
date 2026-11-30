@@ -12,7 +12,9 @@
 // finale: unlocks after CONFIG.campaign.finaleAfterWins recruit wins; brief lines vary by clues, fielded and
 //   missed companions; `ending` / `endingWren` / `endLines` make the ending card.
 
-export const MISSIONS = [
+import type { Mission } from './types';
+
+export const MISSIONS: Mission[] = [
   {
     id: 'templar-in-need', kind: 'recruit', companion: 'renaud',
     title: 'A Templar in Need',
@@ -87,4 +89,4 @@ export const MISSIONS = [
   { id: 'skirmish-breach', kind: 'skirmish', map: 'breach', title: 'Skirmish: The Breach' },
 ];
 
-export const missionById = (id) => MISSIONS.find((m) => m.id === id) || null;
+export const missionById = (id: string | null | undefined): Mission | null => MISSIONS.find((m) => m.id === id) || null;

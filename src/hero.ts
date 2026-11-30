@@ -1,18 +1,21 @@
 // Outremer — the created hero (BG1/BG2-style): stat rolls, point redistribution, derived combat stats,
-// storage, and PLACEHOLDER portrait art. No DOM access at import time (tools/sim.mjs imports this).
-import { CONFIG } from './config.js?v=0.14.2';
+// storage, and PLACEHOLDER portrait art. No DOM access (tools/sim.ts imports this); storage goes through src/store.ts.
+import { CONFIG } from './config';
+import { getStore, readJson, writeJson } from './store';
+import type { HeroDef, HeroStats, RoleId, StatKey, Unit } from './types';
 
 const CR = () => CONFIG.creation;
 export const HERO_KEY = 'outremer.hero';
-export const statKeys = () => CR().stats.map((s) => s.key);
-const towardZero = (v) => (v < 0 ? Math.ceil(v) : Math.floor(v));
-export const modOf = (key, field, v) => towardZero((v - CR().neutral) * (CR().perPoint[key][field] || 0));
+export const statKeys = (): StatKey[] => CR().stats.map((s) => s.key as StatKey);
+const towardZero = (v: number): number => (v < 0 ? Math.ceil(v) : Math.floor(v));
+type PerPoint = Record<StatKey, Partial<Record<string, number>>>;
+export const modOf = (key: StatKey, field: string, v: number): number => towardZero((v - CR().neutral) * ((CR().perPoint as PerPoint)[key][field] || 0));
 
 // lowest value a stat may be lowered to for this class
-export const statMin = (role, key) => Math.max(CR().floor, (CR().classMin[role] || {})[key] || 0);
+export const statMin = (role: RoleId, key: StatKey): number => Math.max(CR().floor, ((CR().classMin as Partial<Record<RoleId, Partial<HeroStats>>>)[role] || {})[key] || 0);
 
-export function rollStats(role, rng = Math.random) {
-  const c = CR(), out = {};
+export function rollStats(role: RoleId, rng: () => number = Math.random): HeroStats {
+  const c = CR(), out = {} as HeroStats;
   for (const k of statKeys()) {
     let v = 0; for (let i = 0; i < c.dice; i++) v += 1 + Math.floor(rng() * c.sides);
     out[k] = Math.min(c.cap, Math.max(statMin(role, k), v));
@@ -20,20 +23,22 @@ export function rollStats(role, rng = Math.random) {
   return out;
 }
 // BG-style redistribution. sheet = { role, stats, pool }. Returns true if it changed.
-export function lowerStat(sheet, k) {
+export interface StatSheet { role: RoleId; stats: HeroStats; pool: number }
+export function lowerStat(sheet: StatSheet, k: StatKey): boolean {
   if (sheet.stats[k] <= statMin(sheet.role, k)) return false;
   sheet.stats[k]--; sheet.pool++; return true;
 }
-export function raiseStat(sheet, k) {
+export function raiseStat(sheet: StatSheet, k: StatKey): boolean {
   if (sheet.pool <= 0 || sheet.stats[k] >= CR().cap) return false;
   sheet.stats[k]++; sheet.pool--; return true;
 }
-export const statTotal = (stats) => statKeys().reduce((a, k) => a + stats[k], 0);
+export const statTotal = (stats: HeroStats): number => statKeys().reduce((a, k) => a + stats[k], 0);
 
 // Hero's battle stats: class base + team statBonus + rolled modifiers.
-export function deriveHero(hero, teamBonus = CONFIG.teams.player.statBonus || {}) {
+export interface DerivedStats { hp: number; atk: number; def: number; spd: number; move: number; jump: number; hitBonus: number; critBonus: number; resist: number }
+export function deriveHero(hero: Pick<HeroDef, 'role' | 'stats'>, teamBonus: Partial<Record<'hp' | 'atk' | 'def' | 'spd', number>> = CONFIG.teams.player.statBonus || {}): DerivedStats {
   const c = CR(), r = CONFIG.roles[hero.role], st = hero.stats;
-  const b = (k) => r[k] + (teamBonus[k] || 0);
+  const b = (k: 'hp' | 'atk' | 'def' | 'spd'): number => r[k] + (teamBonus[k] || 0);
   const hp = Math.max(c.minHp, b('hp') + modOf('end', 'hp', st.end));
   return {
     hp, atk: Math.max(1, b('atk') + modOf('mgt', 'atk', st.mgt)), def: Math.max(0, b('def') + modOf('fort', 'def', st.fort)),
@@ -43,24 +48,27 @@ export function deriveHero(hero, teamBonus = CONFIG.teams.player.statBonus || {}
   };
 }
 // apply to a unit made by createState (keeps its slot: position + facing)
-export function applyHero(u, hero) {
+export function applyHero(u: Unit, hero: HeroDef): Unit {
   const d = deriveHero(hero);
   Object.assign(u, { role: hero.role, name: hero.name, hp: d.hp, maxHp: d.hp, atk: d.atk, def: d.def, spd: d.spd,
     move: d.move, jump: d.jump, hitBonus: d.hitBonus, critBonus: d.critBonus, resist: d.resist,
     hero: { portrait: hero.portrait, stats: { ...hero.stats } } });
   return u;
 }
-export function validHero(h) {
-  return !!(h && typeof h.name === 'string' && CR().classes.includes(h.role) && h.stats && statKeys().every((k) => Number.isFinite(h.stats[k])));
+export function validHero(h: unknown): h is HeroDef {
+  const o = h as Partial<HeroDef> | null;
+  return !!(o && typeof o.name === 'string' && CR().classes.includes(o.role as RoleId) && o.stats && statKeys().every((k) => Number.isFinite(o.stats![k])));
 }
-export function loadHero() {
-  try { const h = JSON.parse(localStorage.getItem(HERO_KEY)); if (!validHero(h)) return null; h.name = h.name.replace(/[<>&"`]/g, '').slice(0, CR().nameMaxLen) || CR().defaultNames[0]; return h; } catch (_) { return null; }
+export function loadHero(): HeroDef | null {
+  const h = readJson(HERO_KEY); if (!validHero(h)) return null; h.name = h.name.replace(/[<>&"`]/g, '').slice(0, CR().nameMaxLen) || CR().defaultNames[0]; return h;
 }
-export function saveHero(h) { try { localStorage.setItem(HERO_KEY, JSON.stringify(h)); } catch (_) { /* private mode */ } }
+export function saveHero(h: HeroDef): void { writeJson(HERO_KEY, h); }
+export function clearHero(): void { getStore().remove(HERO_KEY); }
 
 // ---------------------------------------------------------------- PLACEHOLDER portraits (SVG busts)
 // Real portrait art style is an open question (DESIGN.md). These are stand-ins.
-const PORTRAITS = [
+interface PortraitDef { kind: string; skin: string; cloth: string; bg: string; beard?: string; hair?: string }
+const PORTRAITS: PortraitDef[] = [
   { kind: 'greathelm', skin: '#c99b72', cloth: '#ece6d6', bg: '#3a2f3f' },
   { kind: 'kettle', skin: '#b98260', cloth: '#ece6d6', bg: '#2f3a3f', beard: '#5a3a22' },
   { kind: 'bare', skin: '#e0b48e', cloth: '#ece6d6', bg: '#3f342a', hair: '#7a5530', beard: '#7a5530' },
@@ -71,7 +79,7 @@ const PORTRAITS = [
   { kind: 'long', skin: '#8a5a3c', cloth: '#ece6d6', bg: '#2f3a33', hair: '#1f1712' },
 ];
 export const portraitCount = () => Math.min(PORTRAITS.length, CR().portraitCount);
-export function portraitSvg(i, { tag = false } = {}) {
+export function portraitSvg(i: number, { tag = false }: { tag?: boolean } = {}): string {
   const p = PORTRAITS[((i % PORTRAITS.length) + PORTRAITS.length) % PORTRAITS.length];
   const metal = '#9aa0a8', trim = '#b8141c', dark = '#2b2a30';
   const shoulders = `<path d="M8 100 C10 74 30 66 50 66 C70 66 90 74 92 100 Z" fill="${p.cloth}"/>`;
@@ -98,15 +106,15 @@ export function portraitSvg(i, { tag = false } = {}) {
 
 // ---------------------------------------------------------------- mini iso move preview (class cards)
 // A fixed 7×7 test patch with a ledge and some sand/rock; reach uses the class's real MOV, JUMP and terrain costs.
-const PATCH_H = [[0,0,0,1,2,2,2],[0,0,0,1,2,3,2],[0,0,0,0,1,2,2],[0,0,0,0,0,1,1],[0,0,0,0,0,0,0],[1,1,0,0,0,0,0],[2,1,0,0,0,0,0]];
+const PATCH_H: number[][] = [[0,0,0,1,2,2,2],[0,0,0,1,2,3,2],[0,0,0,0,1,2,2],[0,0,0,0,0,1,1],[0,0,0,0,0,0,0],[1,1,0,0,0,0,0],[2,1,0,0,0,0,0]];
 const PATCH_T = ['gggrrrr', 'gggrrrr', 'ggggrrr', 'ssgggrr', 'ssggggg', 'rrsgggg', 'rrsgggg'];
-export function isoPreviewSvg(role, { tw = 30, lh = 0.42 } = {}) {
+export function isoPreviewSvg(role: RoleId, { tw = 30, lh = 0.42 }: { tw?: number; lh?: number } = {}): string {
   const r = CONFIG.roles[role], N = 7, sx = 3, sy = 3;
-  const cost = (x, y) => { const t = PATCH_T[y][x]; return (r.terrainCost && r.terrainCost[t]) ?? CONFIG.terrain[t].cost; };
-  const dist = Array.from({ length: N }, () => Array(N).fill(Infinity)); dist[sy][sx] = 0;
-  const q = [[sx, sy]];
+  const cost = (x: number, y: number): number => { const t = PATCH_T[y][x]; return (r.terrainCost && r.terrainCost[t]) ?? CONFIG.terrain[t].cost; };
+  const dist: number[][] = Array.from({ length: N }, () => Array<number>(N).fill(Infinity)); dist[sy][sx] = 0;
+  const q: [number, number][] = [[sx, sy]];
   while (q.length) {
-    q.sort((a, b) => dist[a[1]][a[0]] - dist[b[1]][b[0]]); const [x, y] = q.shift();
+    q.sort((a, b) => dist[a[1]][a[0]] - dist[b[1]][b[0]]); const [x, y] = q.shift()!;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= N || ny >= N || Math.abs(PATCH_H[ny][nx] - PATCH_H[y][x]) > r.jump) continue;
@@ -115,9 +123,9 @@ export function isoPreviewSvg(role, { tw = 30, lh = 0.42 } = {}) {
     }
   }
   const th = tw / 2, L = tw * lh, W = tw * N + 4, H = th * N + L * 4 + 8;
-  const tiles = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) tiles.push([x, y]);
+  const tiles: [number, number][] = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) tiles.push([x, y]);
   tiles.sort((a, b) => a[0] + a[1] - (b[0] + b[1]));
-  const pal = CONFIG.palette.terrain, pts = (a) => a.map((v) => v.map((n) => n.toFixed(1)).join(',')).join(' ');
+  const pal = CONFIG.palette.terrain, pts = (a: number[][]): string => a.map((v) => v.map((n) => n.toFixed(1)).join(',')).join(' ');
   let out = '';
   for (const [x, y] of tiles) {
     const h = PATCH_H[y][x], cx = W / 2 + (x - y) * tw / 2, cy = L * 3 + 4 + (x + y) * th / 2 - h * L;

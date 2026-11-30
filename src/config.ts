@@ -1,11 +1,38 @@
 // Outremer — ALL tuning values live here. Change numbers, reload, play.
 // Nothing else in src/ should hard-code a gameplay or presentation number.
+import type { AbilityId, CompanionId, Deploy, RoleId, StatKey, Team, TraitId } from './types';
+
+/** Typed literal: checks a section against its shape without widening the rest of CONFIG. */
+const typed = <T>(v: T): T => v;
+
+export interface TerrainDef { name: string; short?: string; cost: number }
+export interface RoleDef {
+  hp: number; atk: number; def: number; spd: number; move: number; jump: number;
+  terrainCost: Record<string, number>;
+  minRange: number; maxRange: number; straightLine: boolean; maxHeightReach: number;
+  rangeBonusPerHeight?: number;
+  abilities: AbilityId[];
+}
+export interface AbilityDef {
+  name: string; short: string; kind: 'unit' | 'self';
+  dmgMul?: number; fallDmgPerLevel?: number; slamDmg?: number; collideDmg?: number;
+  frontDmgMul?: number; coverAllies?: boolean; slowNextTurn?: number;
+  zoneLength?: number; range?: number; maxPullUp?: number;
+  pinMovePenalty?: number; pinJumpCap?: number;
+  minHeightAdv?: number; rangeBonus?: number; dmgBonusPerLevel?: number; exposedDefPenalty?: number;
+  noMoveBefore?: boolean; noMoveAfter?: boolean;
+}
+export type BattleScale = number | { hp?: number; atk?: number };
+export interface TeamDef { label: string; statBonus: Partial<Record<'hp' | 'atk' | 'def' | 'spd', number>>; names: Record<RoleId, string>; disabledAbilities?: string[] }
+export interface CompanionDef { name: string; short: string; role: RoleId; templar: boolean; trait: TraitId; portrait: string; aiStyle: string; stats: Record<StatKey, number>; blurb: string }
+export interface TraitDef { name: string; pro: string; con: string; defAdjTemplar?: number; intentRange?: number; mercyBelow?: number; moveBonus?: number; skittishAdj?: number }
+export interface Personality { danger: number; approach: number; stance?: number; rally?: number }
 
 export const CONFIG = {
-  version: '0.14.2',
+  version: '0.15.0',
 
   // ---------------------------------------------------------------- maps
-  // Map layouts/heights/terrain/deployment live in src/maps.js. Pick with ?map=<id|number>
+  // Map layouts/heights/terrain/deployment live in src/maps.ts. Pick with ?map=<id|number>
   // or the map picker on the start and Victory/Defeat screens.
   defaultMap: 'ridge',
 
@@ -27,7 +54,7 @@ export const CONFIG = {
 
   // ---------------------------------------------------------------- terrain
   // Base move cost per terrain key. Roles may override via `terrainCost`.
-  terrain: {
+  terrain: typed<Record<string, TerrainDef>>({
     g: { name: 'Grass', cost: 1 },
     d: { name: 'Road', cost: 1 },
     s: { name: 'Sand', cost: 2 },
@@ -41,10 +68,10 @@ export const CONFIG = {
     t: { name: 'Stairs', short: 'St', cost: 1 },   // stone steps up to a wall: one height level per step
     // The Chapel Ford (finale map)
     f: { name: 'Shallows', short: 'Sh', cost: 2 }, // wading the river: slow
-  },
+  }),
   // Map design rule (Cletus, v0.10): every walkable tile must be reachable (over any number of turns)
   // by a unit with MOV 2 / JUMP 2. We also hold maps to JUMP 1 so Knights can contest every perch.
-  // Checked by tools/reach.mjs (run in the tests); a map that fails is a bug.
+  // Checked by tools/reach.ts (run in the tests); a map that fails is a bug.
   mapRules: [
     { move: 2, jump: 2, why: 'Cletus\'s rule: anyone with MOV 2 / JUMP 2 can get anywhere' },
     { move: 2, jump: 1, why: 'Knights (JUMP 1) can reach every tile too' },
@@ -55,7 +82,7 @@ export const CONFIG = {
   // ---------------------------------------------------------------- units / classes
   // Each class has a distinct movement profile: move points, jump height, terrain affinity.
   // Roles are shared by both sides; teams differ in name + colors only.
-  roles: {
+  roles: typed<Record<RoleId, RoleDef>>({
     knight: {
       // heavy: tough, short move, low jump, bogged down by sand and rock
       hp: 44, atk: 14, def: 10, spd: 6, move: 3, jump: 1,
@@ -89,7 +116,7 @@ export const CONFIG = {
       maxHeightReach: 2,
       abilities: ['feint', 'vaultStrike'],
     },
-  },
+  }),
 
   // ---------------------------------------------------------------- abilities (Action ▸ submenu)
   // Cost model (v0.13, Cletus): NO cooldowns and no generic cost (MP/magic come later). Using an ability takes
@@ -99,7 +126,7 @@ export const CONFIG = {
   //   plus the stance/self statuses below (Slowed after Shield Wall, Exposed after Plunging Shot).
   // Damage abilities run through the normal formula (facing, flank, height) times `dmgMul`.
   // Statuses end at the start ('start') or end ('end') of the affected unit's next turn.
-  abilities: {
+  abilities: typed<Record<AbilityId, AbilityDef>>({
     shieldBash: { // knight: shove 1 tile straight away. Off a ledge = fall damage; into a wall/unit = slam
       name: 'Shield Bash', short: 'Bash', kind: 'unit',
       dmgMul: 0.6, fallDmgPerLevel: 5, slamDmg: 6, collideDmg: 4,
@@ -138,7 +165,7 @@ export const CONFIG = {
       // landing tile must be empty and within the skirmisher's JUMP of its start height. You may move before it.
       noMoveAfter: true, // drawback (v0.13): Hard landing. You can't walk away after, so every-turn hit-and-run is out
     },
-  },
+  }),
 
   // ---------------------------------------------------------------- difficulty (v0.9, global knobs)
   // Applied to every enemy unit at battle start (after the team statBonus). Mul = ×, rounded; Add = flat.
@@ -152,18 +179,18 @@ export const CONFIG = {
     npcHpMul: 1.25,     // recruit-mission ally's max HP × (toughness instead of cowardice; × the mission's own npcHpMul)
     // per-battle scale on top, keyed by mission id or skirmish map id; missing = 1. A number scales enemy HP and ATK;
     // { hp, atk } scales them apart (Smoke: tougher raiders that hit no harder, so Yusuf isn't cut down before you arrive)
-    byBattle: { ridge: 1.13, breach: { hp: 1.4, atk: 1.12 }, 'templar-in-need': { hp: 1.65, atk: 1.19 }, 'smoke-at-the-well': { hp: 1.68, atk: 1.31 }, 'thief-in-the-baggage': 1.2, 'chapel-ford': 0.98 },
+    byBattle: typed<Record<string, BattleScale>>({ ridge: 1.13, breach: { hp: 1.4, atk: 1.12 }, 'templar-in-need': { hp: 1.65, atk: 1.19 }, 'smoke-at-the-well': { hp: 1.68, atk: 1.31 }, 'thief-in-the-baggage': 1.2, 'chapel-ford': 0.98 }),
     // v0.11: × enemy HP and ATK per companion fielded in your squad (any battle). In the basic-attack sim a fielded
     // Yusuf or Wren is weaker than the generic Templar they replace (frail Scouts), so the open board would punish
     // fielding them; this keeps each battle in the 65–75% band whoever you bring. (See DESIGN.md › Campaign.)
     // Scales enemy HP only (ATK rounding makes cliffs). Used when bySquad has no entry for the exact squad.
-    byCompanion: { renaud: 1, yusuf: 0.93, wren: 0.82 },
+    byCompanion: typed<Partial<Record<CompanionId, number>>>({ renaud: 1, yusuf: 0.93, wren: 0.82 }),
     // v0.13: cells refitted after cooldowns were removed (raiders' abilities changed; see DESIGN.md › Difficulty).
     // the tuned table: enemy HP × per battle per exact squad ('' = no companions; finale keys add '/missed').
-    // Fitted with tools/sim.mjs (HUMAN=1, HERO=avg) so each lands near 70% wins. On top of byBattle and
+    // Fitted with tools/sim.ts (HUMAN=1, HERO=avg) so each lands near 70% wins. On top of byBattle and
     // CONFIG.campaign.stepByWins. Wren squads get the biggest trims: in the basic-attack sim she is frail and
     // falls in almost every battle (a human using her MOV and Scout abilities should do better: revisit).
-    bySquad: {
+    bySquad: typed<Record<string, Record<string, number>>>({
       'templar-in-need': { '': 1.005, 'wren': 0.827, 'yusuf': 0.925, 'wren+yusuf': 0.901 },
       'smoke-at-the-well': { '': 1.356, 'wren': 0.735, 'renaud': 0.953, 'renaud+wren': 1.02 },
       'thief-in-the-baggage': { '': 1.039, 'yusuf': 1.049, 'renaud': 1.114, 'renaud+yusuf': 0.942 },
@@ -171,7 +198,7 @@ export const CONFIG = {
       breach: { '': 0.936, 'renaud': 0.75, 'yusuf': 1.03, 'renaud+yusuf': 1.274, 'renaud+wren': 0.952, 'wren+yusuf': 1.097 },
       'chapel-ford': { 'renaud/wren+yusuf': 0.717, 'yusuf/renaud+wren': 0.606, 'wren/renaud+yusuf': 0.536, '/renaud+wren+yusuf': 0.543,
          'wren+yusuf': 0.662, 'renaud+wren': 1.035, 'renaud+yusuf': 0.886, 'renaud+wren/yusuf': 0.737, 'renaud+yusuf/wren': 0.712, 'wren+yusuf/renaud': 0.632 },
-    },
+    }),
   },
 
   // ---------------------------------------------------------------- campaign (v0.11, Option B of docs/campaign-pitch.md)
@@ -190,25 +217,25 @@ export const CONFIG = {
     stepByWins: [1, 1.03, 1.06, 1.09],
     finale: {
       // the boss: replaces the Raider Swordsman deployed at captainAt. Win when he falls (his band flees).
-      captain: { name: 'The Red Captain', hpMul: 1.5, atkAdd: 1, defAdd: 1, at: [7, 3] },
+      captain: { name: 'The Red Captain', hpMul: 1.5, atkAdd: 1, defAdd: 1, at: typed<[number, number]>([7, 3]) },
       // Renaud next to the Captain: Shaken (the Captain's attacks lose hit chance)
-      shaken: { by: 'renaud', hitPenalty: 20, dmgMul: 0.9 },
+      shaken: { by: typed<CompanionId>('renaud'), hitPenalty: 20, dmgMul: 0.9 },
       // Yusuf fielded: Turncoat's Eye shows the Captain's intent from anywhere on the map
       captainIntentAnywhere: true,
       // Wren fielded: the reliquary tile is marked, and stepping stones through the north shallows
       // (Stairs terrain, cost 1) open a second crossing. The map is fully reachable without them.
-      reliquary: [7, 1],
-      wrenShortcut: [[3, 1, 0, 't'], [4, 1, 0, 't']], // [x, y, height, terrain]
+      reliquary: typed<[number, number]>([7, 1]),
+      wrenShortcut: typed<[number, number, number, string][]>([[3, 1, 0, 't'], [4, 1, 0, 't']]), // [x, y, height, terrain]
       // not in your company (missed or declined) → the finale is a little harder
       missed: {
-        wren: { reinforce: ['skirmisher', 7, 4, 3], atRound: 3, name: 'Raider Urchin' }, // "about fifteen": opens the side door; round = one turn per unit
+        wren: { reinforce: typed<Deploy>(['skirmisher', 7, 4, 3]), atRound: 3, name: 'Raider Urchin' }, // "about fifteen": opens the side door; round = one turn per unit
         renaud: { captainAtkAdd: 1 },                                 // the Captain carries Renaud's sword
-        yusuf: { extra: ['archer', 6, 6, 3] },                         // the band never split: one more bow on the hill
+        yusuf: { extra: typed<Deploy>(['archer', 6, 6, 3]) },                         // the band never split: one more bow on the hill
       },
     },
   },
 
-  teams: {
+  teams: typed<Record<Team, TeamDef>>({
     player: {
       label: 'Templars',
       // flat per-team stat adjustments (difficulty knob): added to the role's base stats
@@ -220,7 +247,7 @@ export const CONFIG = {
       statBonus: {},
       names: { knight: 'Raider Swordsman', sergeant: 'Raider Spearman', archer: 'Raider Bowman', skirmisher: 'Raider Skirmisher' },
     },
-  },
+  }),
 
   // ---------------------------------------------------------------- character creation (BG1/BG2-style hero)
   // One hero you create; the rest of the party are set companions (later). See DESIGN.md → Main character & party.
@@ -250,7 +277,7 @@ export const CONFIG = {
     minSpd: 3, minHp: 10,            // safety floors for derived stats
     // class minimums (BG-style): rolls below are raised to this, and you can't take points below it
     classMin: { knight: { mgt: 9, end: 9 }, sergeant: { mgt: 8 }, archer: { aim: 9 }, skirmisher: { agi: 9 } },
-    classes: ['knight', 'sergeant', 'archer', 'skirmisher'],
+    classes: typed<RoleId[]>(['knight', 'sergeant', 'archer', 'skirmisher']),
     classLabel: { knight: 'Knight', sergeant: 'Sergeant', archer: 'Archer', skirmisher: 'Scout' },
     classBlurb: {
       knight: 'Heavy armor and a shield. Tough anchor, slow over rough ground.',
@@ -270,7 +297,7 @@ export const CONFIG = {
     },
     defaultNames: ['Brother Aimery', 'Brother Odo', 'Brother Gerard', 'Brother Hugh', 'Brother Raoul', 'Brother Thierry', 'Brother Bernard', 'Brother Amalric'],
     nameMaxLen: 20,
-    portraitCount: 8,                // placeholder SVG busts in src/hero.js
+    portraitCount: 8,                // placeholder SVG busts in src/hero.ts
     // where the hero fights: replaces the Templar of the same class (keeps its slot);
     // a class the squad doesn't have (Scout) takes slot 0 (the knight's).
     swipePx: 40,                     // class cards: horizontal swipe distance to change class
@@ -278,13 +305,13 @@ export const CONFIG = {
 
   // ---------------------------------------------------------------- party & companions (v0.8)
   // Set companions with their own stories (Baldur's Gate-style). They join by WINNING their
-  // recruit mission (src/missions.js), then Accept/Decline. Fixed stats go through the same
-  // formula as the created hero (src/hero.js deriveHero). Squad size stays 3: hero + up to
+  // recruit mission (src/missions.ts), then Accept/Decline. Fixed stats go through the same
+  // formula as the created hero (src/hero.ts deriveHero). Squad size stays 3: hero + up to
   // `maxCompanions` companions, generic Templars fill the rest.
   party: {
     storageKey: 'outremer.party',
     maxCompanions: 2,                // squad is 3: hero + 2. More recruits wait in camp (toggle on the board)
-    companions: {
+    companions: typed<Record<CompanionId, CompanionDef>>({
       renaud: {
         name: 'Brother Renaud', short: 'Renaud', role: 'knight', templar: true, trait: 'underTheRule',
         portrait: 'assets/companions/renaud.jpg', aiStyle: 'aggressive', // a Templar charges in
@@ -303,9 +330,9 @@ export const CONFIG = {
         stats: { mgt: 9, end: 6, fort: 6, agi: 16, aim: 12, res: 8 },
         blurb: 'A camp orphan of fifteen with quick hands. Frail and skittish. Her amulet hums.',
       },
-    },
+    }),
     // Signature traits: one pro, one con each (simple v0.8 versions of the pitch doc).
-    traits: {
+    traits: typed<Record<TraitId, TraitDef>>({
       underTheRule: {
         name: 'Under the Rule',
         pro: '+2 DEF while next to another Templar',
@@ -326,12 +353,12 @@ export const CONFIG = {
         moveBonus: 1,
         skittishAdj: 2,
       },
-    },
+    }),
     // allied NPC in a recruit mission (AI-driven, must survive): turn-strip / info color
     npcLabel: 'Ally',
   },
 
-  // starting layouts are per map: see src/maps.js
+  // starting layouts are per map: see src/maps.ts
 
   // ---------------------------------------------------------------- turn order (CT)
   // ---------------------------------------------------------------- controls (FFTA2-style)
@@ -407,12 +434,12 @@ export const CONFIG = {
     // stance = × the value of self-buff stances (Shield Wall etc.). An AI unit uses u.aiStyle
     // (recruit-mission ally: the companion's aiStyle, or the mission's npcAi override); none = steady.
     // Fleeing / hiding only where it's the companion's story or the battle's design.
-    personalities: {
+    personalities: typed<Record<string, Personality>>({
       steady:     { danger: 1,   approach: 1 },   // raiders, generic units
       aggressive: { danger: 0.3, approach: 2, stance: 0.2 }, // charges in, barely minds the risk, rarely stops to dig in (Renaud)
       wary:       { danger: 3,   approach: 1, rally: 2 }, // fights, but from safer tiles, falling back on the squad (Yusuf, wounded)
       evasive:    { danger: 25,  approach: 0.3 }, // a thief: keeps out of reach, strikes only when safe (Wren)
-    },
+    }),
     wFlankSide: 4,       // extra score for attacking from a side / back
     wFlankBack: 10,      // per tile closer to nearest foe (when no attack available)
     archerKeepDistance: 3, // archers try not to end turn closer than this
@@ -442,7 +469,7 @@ export const CONFIG = {
     sheet: 'assets/art-test/renaud-sheet.png',
     cell: [176, 128],
     drawHeightPx: 58,          // drawn figure height at scale 1 (tile width 64)
-    cols: ['stand', 'stepL', 'pass', 'stepR', 'windup', 'swing'],
+    cols: typed<string[]>(['stand', 'stepL', 'pass', 'stepR', 'windup', 'swing']),
     frames: { stand: 0, stepL: 1, pass: 2, stepR: 3, windup: 4, swing: 5 },
     walk: [1, 3],              // 2-frame walk: stepL, stepR (rd2: Retro Diffusion from our stand frame); pass col unused
     idleFrameMs: 410,          // idle walk-in-place, per frame. Measured from FFTA2 footage: a new step pose every ~410 ms (long hold ~275 ms + in-between ~135 ms); see docs/art-test/ffta2-timing.md
@@ -451,11 +478,11 @@ export const CONFIG = {
     attackMs: 520,
     // hand anchor per facing per attack frame: [x, y, angleDeg] in cell px (unmirrored art space);
     // angle 0 = weapon pointing straight up, + = clockwise. The weapon's grip point lands on [x, y].
-    hand: {
+    hand: typed<Record<'front' | 'back', Record<string, [number, number, number]>>>({
       front: { windup: [111, 25, 35], swing: [37, 66, -105] },
       back: { windup: [111, 32, 25], swing: [33, 64, -100] },
-    },
-    weapons: { sword: { src: 'assets/art-test/weapon-sword.png', grip: [6, 49] } }, // grip = px in the weapon sprite
+    }),
+    weapons: typed<Record<string, { src: string; grip: [number, number] }>>({ sword: { src: 'assets/art-test/weapon-sword.png', grip: [6, 49] } }), // grip = px in the weapon sprite
     placeholderWeapon: 'sword',
     // Native-res pixel sprite (round 10): stand/stepL/stepR hand-placed at ~30 px, drawn at an exact integer
     // multiple of device pixels with smoothing off. Attack frames (windup/swing) still use the old sheet above.
@@ -463,7 +490,7 @@ export const CONFIG = {
     native: {
       sheet: 'assets/art-test/renaud-native.png',
       cell: [24, 32],          // 3 cols x 2 rows (row 0 front, row 1 back); art faces left, mirrored in game
-      cols: ['stand', 'stepL', 'stepR'],
+      cols: typed<string[]>(['stand', 'stepL', 'stepR']),
       anchor: [11, 31],        // feet point in cell px (pixel boundary), so mirroring stays on the grid
       footOffsetPx: 1.5,       // feet sit this many base px below the tile point (matches the old sheet)
     },
@@ -536,7 +563,7 @@ export const CONFIG = {
 
   palette: {
     background: ['#1b1a26', '#3a2f3f'],
-    terrain: {
+    terrain: typed<Record<string, { top: string; side: string }>>({
       g: { top: '#7da35a', side: '#5d4632' }, // grass
       d: { top: '#c9a86a', side: '#8a6a3e' }, // dirt road
       s: { top: '#e0c48a', side: '#a5824f' }, // sand
@@ -547,7 +574,7 @@ export const CONFIG = {
       c: { top: '#8a5a32', side: '#5a3a1e' }, // baggage cart (wood)
       t: { top: '#b8a888', side: '#776a55' }, // stone stairs / ramp
       f: { top: '#5f93b0', side: '#3c6378' }, // river shallows
-    },
+    }),
     reliquary: '#ffd36a',          // Wren's amulet: the reliquary tile on the Chapel Ford
     captainRing: '#e0453a',        // the Red Captain's ground ring
     npcRing: '#7fd48f',            // allied NPC (recruit mission) ground ring
@@ -559,7 +586,7 @@ export const CONFIG = {
     rangeHighlight: 'rgba(150,120,255,0.40)', // another unit's move range (B in free look)
     effectHighlight: 'rgba(255,150,40,0.70)', // ability destination (shove/pull/landing) or covered tile
     zoneHighlight: 'rgba(255,120,40,0.30)',   // braced spear zones (always shown)
-    status: { wall: '#7fb2ff', brace: '#ff9a3c', pinned: '#e8534a', exposed: '#e8c547', slowed: '#b0a4c8' },
+    status: typed<Record<string, string>>({ wall: '#7fb2ff', brace: '#ff9a3c', pinned: '#e8534a', exposed: '#e8c547', slowed: '#b0a4c8' }),
     player: { body: '#ece6d6', trim: '#b8141c', accent: '#d8d2c0' },
     enemy: { body: '#2f5d5a', trim: '#d4a73c', accent: '#1f3d3b' },
     hpGood: '#5fd36a', hpMid: '#e8c547', hpLow: '#e8534a',
