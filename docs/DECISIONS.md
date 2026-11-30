@@ -285,7 +285,7 @@ Entry format:
 
 ### D-00042 · Gear teaches abilities you keep
 - Date: 2026-11-02
-- Status: Active
+- Status: Replaced by D-00230 (2026-11-30)
 - Replaces: none
 - Decision: Some gear teaches an ability, and once learned you keep it.
 - Why: Not recorded
@@ -335,7 +335,7 @@ Entry format:
 - Date: 2026-11-02
 - Status: Active
 - Replaces: none
-- Decision: Gear is mostly stats; rare gear teaches abilities or gives perks with a trade-off.
+- Decision: Gear is mostly stats; rare gear teaches abilities or gives perks with a trade-off. Everyday skill learning is now the per-unit AP tree (D-00230). Rare teaching gear is limited to a later-game treat (D-00231). Ordinary loot variants are out (D-00229). Gear itself stays simple stat tiers, with no weapon customization (D-00233).
 - Why: Not recorded
 - Source: [archive/stage3-decisions.md → 5. Between battles ✅](archive/stage3-decisions.md#5-between-battles-)
 
@@ -375,7 +375,7 @@ Entry format:
 - Date: 2026-11-11
 - Status: Active
 - Replaces: none
-- Decision: Most classes unlock by mastering abilities from gear in prerequisite classes; special classes unlock through quests.
+- Decision: Most classes unlock by mastering abilities from gear in prerequisite classes; special classes unlock through quests. Unlocking most classes by mastering abilities from equipped gear is superseded by D-00230; how most classes unlock is now open. Special classes unlocking through quests still stands.
 - Why: Not recorded
 - Source: [DESIGN.md → Classes and races — open questions (2026-11-11)](DESIGN.md#classes-and-races--open-questions-2026-11-11)
 
@@ -429,7 +429,7 @@ Entry format:
 
 ### D-00154 · Kit: signatures are learned from gear
 - Date: 2026-11-18
-- Status: Active
+- Status: Replaced by D-00230 (2026-11-30)
 - Replaces: none
 - Decision: Signature moves are learned from gear like any other ability, early or late, not built in.
 - Why: Not recorded
@@ -461,7 +461,7 @@ Entry format:
 
 ### D-00158 · Kit: any gear can teach abilities
 - Date: 2026-11-18
-- Status: Active
+- Status: Replaced by D-00230 (2026-11-30)
 - Replaces: none
 - Decision: Weapons, armor and trinkets can all teach abilities; which item teaches what is set per item.
 - Why: Not recorded
@@ -469,7 +469,7 @@ Entry format:
 
 ### D-00159 · Kit: shops stock teaching gear; rares are found
 - Date: 2026-11-18
-- Status: Active
+- Status: Replaced by D-00230 (2026-11-30)
 - Replaces: D-00103
 - Decision: Shops are the main source of teaching gear and stock plenty; ordinary loot gives variants; rare items that teach rare skills have to be found.
 - Why: Not recorded
@@ -479,7 +479,7 @@ Entry format:
 - Date: 2026-11-18
 - Status: Active
 - Replaces: none
-- Decision: Only units that fought earn AP; target roughly 3–5 battles to master an ability.
+- Decision: Only units that fought earn AP; target roughly 3–5 battles to master an ability. Units earning AP from battles still stands, and that AP is the spend currency for per-unit skill trees (D-00230). The rough 3–5 battles-to-master target is open, along with tree shape and AP numbers.
 - Why: Not recorded
 - Source: [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18)
 
@@ -570,6 +570,38 @@ Entry format:
 - Decision: Chapter 1 uses Option A, a fixed hand-made node map split into regions, with a town in each, one-day travel per node, and consecration unlocking a node's fixed offering after Act 1. From Chapter 2, Option B layers on: when you consecrate a node you choose what it becomes from 2 or 3 options, and neighboring holy nodes could combine for a bonus. Slice node and map data should be built so Option B can sit on top. A walkable overworld (Option C) is not used.
 - Why: Option A already matches the Stage 3 node-map plan (D-00045) and fits a phone; Option B's chosen blessings wait until consecration is in play from Chapter 2.
 - Source: [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [research/2026-11-23-tactics-world-maps.md](research/2026-11-23-tactics-world-maps.md)
+
+### D-00229 · Battle and quest rewards are coin and AP
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Winning a battle rewards coin and AP, at least for now. There is no bits-and-bobs, materials, or loot economy. Unique authored items (like the chapel Tempered Sword, D-00232) can still be quest rewards when they fit the quest. This supersedes the "ordinary loot gives variants" wording of D-00159; the skill-learning change itself is D-00230.
+- Why: Cletus scratched a bits-and-bobs or materials economy.
+- Source: Cletus in chat, 2026-11-30; [QUEST-GUIDE.md](QUEST-GUIDE.md), [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [research/2026-11-24-ffta-quest-catalog.md](research/2026-11-24-ffta-quest-catalog.md)
+
+### D-00230 · Skills are learned in per-unit AP trees
+- Date: 2026-11-30
+- Status: Active
+- Replaces: D-00042, D-00154, D-00158, D-00159
+- Decision: Skills move to per-unit skill trees. Units earn Ability Points (AP) from battles and spend them in that unit's tree as they see fit, so no battle feels wasted from wrong gear. This supersedes the locked rule that shops sell teaching gear and that skills (including signatures) are learned from gear (D-00042, D-00154, D-00158, D-00159). It also supersedes unlocking most classes by mastering abilities from equipped gear (D-00102); how most classes unlock is now open. Special classes unlocking through quests still stand. Only units that fought earn AP still stands (D-00160). Tree shape and AP numbers stay open. Rare later-game teaching gear is covered in D-00231.
+- Why: Cletus wanted units to spend AP in their own tree, so a battle is never wasted because the wrong gear was equipped.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
+
+### D-00231 · Skill-teaching gear is rare and later-game only
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Skill-teaching gear remains, but it is very rare, a treat not a block, and only appears later in the game, not in Chapter 1. Exactly how it works (unique skills vs. early access vs. equip-only) stays open. This does not restore shops as a source of teaching gear (D-00230).
+- Why: Teaching gear can still be a later treat without being the way skills are learned, and without blocking Chapter 1 progress.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [QUEST-GUIDE.md](QUEST-GUIDE.md)
+
+### D-00233 · Gear stays simple; no weapon customization
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Gear stays simple. There are no Deep Rock-style tuning rows or weapon customization. Players churn through gear tiers like FFTA2. Customization lives in the AP skill trees (D-00230). The unlock-tree report's recommended visible tiers on shop teaching gear are not adopted.
+- Why: Players will run through a lot of gear, as in FFTA2. Customization on soon-replaced gear is at best worthless and at worst a menu annoyance.
+- Source: Cletus in chat, 2026-11-30; [research/2026-11-30-unlock-trees.md](research/2026-11-30-unlock-trees.md), [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18)
 
 ## Classes
 
@@ -1341,7 +1373,7 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: The Act 1 Demon, the first true Demon, who attacks the holy stronghold in "Saint-Caller Calling for Aid" (D-00085), is named Vorgath. The name is invented, in the same way as Sulthrane. Vorgath serves Sulthrane. Look and fight identity stay open.
+- Decision: The Act 1 Demon, the first true Demon, who attacks the holy stronghold in "Saint-Caller Calling for Aid" (D-00085), is named Vorgath. The name is invented, in the same way as Sulthrane. Vorgath serves Sulthrane. Look and fight identity are locked in D-00234: an iron-and-ash war captain with a siege spear; a slam attack and one spawn wave. Exact stats stay open.
 - Why: Cletus named the Act 1 Demon Vorgath, an invented name like Sulthrane.
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Act 1 beats after the tear (LOCKED 2026-11-09)](STORY.md#act-1-beats-after-the-tear-locked-2026-11-09), [CHARACTERS.md → Vorgath](CHARACTERS.md#vorgath), [TASKS.md → Parking lot](TASKS.md#parking-lot), [DESIGN.md → Bestiary terms (LOCKED 2026-11-09)](DESIGN.md#bestiary-terms-locked-2026-11-09)
 
@@ -1417,7 +1449,7 @@ Entry format:
 - Date: 2026-11-23
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's one multi-part mission is a 2-node quest that unlocks the hidden node discussed in the world-map research report. You can't return to town between the two legs (D-00045). The quest's plot is locked in D-00213; the name is still open. What the hidden node is or holds is locked in D-00212.
+- Decision: Chapter 1's one multi-part mission is a 2-node quest that unlocks the hidden node discussed in the world-map research report. You can't return to town between the two legs (D-00045). The quest's plot is locked in D-00213; the name is The Missing Patrol (D-00234). What the hidden node is or holds is locked in D-00212.
 - Why: Cletus picked a two-node route that unlocks the hidden node from the world-map report, rather than the report's three-node pitch.
 - Source: [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [research/2026-11-23-tactics-world-maps.md](research/2026-11-23-tactics-world-maps.md)
 
@@ -1425,7 +1457,7 @@ Entry format:
 - Date: 2026-11-23
 - Status: Active
 - Replaces: none
-- Decision: The hidden node unlocked by Chapter 1's 2-node multi-part mission (D-00211) is a forgotten chapel holding an early mythology clue (kind locked in D-00216) and a reward. The chapel's reward is locked in D-00217, which replaces this entry's earlier "rare trade-off gear" wording; the chapel itself and the mythology clue still stand. The chapel's name, the sword's exact stats, name, and whether it has any minor trade-off, and the fragment's wording, physical form, and how much it reveals are still open.
+- Decision: The hidden node unlocked by Chapter 1's 2-node multi-part mission (D-00211) is a forgotten chapel holding an early mythology clue (kind locked in D-00216) and a reward. The chapel's reward is locked in D-00217, which replaces this entry's earlier "rare trade-off gear" wording; the chapel itself and the mythology clue still stand. The chapel is named The Chapel in the Brambles (D-00234). The sword is the Tempered Sword (D-00232). The fragment's wording, physical form, and how much it reveals are locked in D-00234.
 - Why: Cletus picked a forgotten chapel with rare trade-off gear and a mythology clue, to reward exploration in the slice and tie into the Templar and holy-ground feel.
 - Source: [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns)
 
@@ -1433,7 +1465,7 @@ Entry format:
 - Date: 2026-11-23
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's 2-node multi-part quest (D-00211) is tracing a missing Order of the Eighth Day patrol. Leg 1 finds the patrol's camp under attack, abandoned, or ambushed; leg 2 pushes straight through to the forgotten chapel (D-00212), where a survivor holed up, barricaded inside, unlocking that hidden node. The quest's name is still open.
+- Decision: Chapter 1's 2-node multi-part quest (D-00211) is tracing a missing Order of the Eighth Day patrol. Leg 1 finds the patrol's camp under attack, abandoned, or ambushed; leg 2 pushes straight through to the forgotten chapel (D-00212), where a survivor holed up, barricaded inside, unlocking that hidden node. The quest is named The Missing Patrol (D-00234).
 - Why: Cletus wanted a simple, grounded first multi-part quest for a player who doesn't know the world yet, and picked the missing Eighth Day patrol.
 - Source: [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns)
 
@@ -1441,7 +1473,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: The forgotten chapel's early mythology clue (D-00212) is a fragment of the Ifriti's older covenant with God. That fragment is Chapter 1's only mythology hook (D-00221). The fragment's exact wording, what it physically is, and how much it reveals stay open; this does not lock covenant details, the Order's eighth-day founding event, or later story names.
+- Decision: The forgotten chapel's early mythology clue (D-00212) is a fragment of the Ifriti's older covenant with God. That fragment is Chapter 1's only mythology hook (D-00221). The fragment's exact wording, what it physically is, and how much it reveals are locked in D-00234; this still does not lock covenant details, the Order's eighth-day founding event, or later story names.
 - Why: A sign of an earlier crossing would spend the "others crossed before Tristan" reveal too early. The covenant fragment introduces this world's own deep history and gives the Ifriti weight before the player meets one.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [WORLD.md → Ifriti](WORLD.md#ifriti)
 
@@ -1449,7 +1481,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: The forgotten chapel's reward (D-00212) is simply a good sword: a solid upgrade with no lore tie and no special mythology mechanic. This replaces the "rare trade-off gear" wording of D-00212; the chapel itself and the mythology clue (D-00216) still stand. The sword's exact stats, name, and whether it has any minor trade-off stay open.
+- Decision: The forgotten chapel's reward (D-00212) is simply a good sword: a solid upgrade with no lore tie and no special mythology mechanic. This replaces the "rare trade-off gear" wording of D-00212; the chapel itself and the mythology clue (D-00216) still stand. The sword is named Tempered Sword: one clear tier above the starting gear, no trade-off, and it teaches nothing (D-00232).
 - Why: Cletus did not want lore-related gear at this point, and thought it would be nice to give the player a good sword.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns)
 
@@ -1457,7 +1489,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1 keeps 6 side missions (D-00197), posted on the writ-board (D-00215) and unlocked a few at a time, the way FFTA2's opening area (Targ Wood) works. The board opens with a single job and fills up as the story advances, instead of showing all six at once. This adds unlock pacing to D-00197; the mission count still stands. The jobs' everyday flavor and that exactly one has a follow-up are locked in D-00219. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities, and further details per mission, stay open.
+- Decision: Chapter 1 keeps 6 side missions (D-00197), posted on the writ-board (D-00215) and unlocked a few at a time, the way FFTA2's opening area (Targ Wood) works. The board opens with a single job and fills up as the story advances, instead of showing all six at once. This adds unlock pacing to D-00197; the mission count still stands. The jobs' everyday flavor and that exactly one has a follow-up are locked in D-00219. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit and further Chapter 1 quest-set details are locked in D-00234; battle and writ rewards are coin and AP (D-00229). The Tempered Sword is locked in D-00232.
 - Why: Cletus wanted the Chapter 1 board to work like FFTA2's Targ Wood, where 3 story battles end with "The Yellow Wings," which clears bandits off the highroad and opens the world map; the first quest is the only one on the board at first, and a few optional quests appear later.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1465,7 +1497,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's 6 side missions (D-00197) are mostly everyday writ-board jobs, like clearing a road, escorting a merchant or recovering stolen goods. Exactly one of them has a follow-up job, to give the player a first taste of branching; that follow-up counts within the 6. This supersedes the earlier "some are branch follow-ups" wording and adds job flavor and follow-up count to D-00197 and D-00218; the count and unlock pacing still stand. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222, which also supersedes the Chapter 1 escort example (escorts start in Chapter 2). The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities, and further details per mission, stay open. Quest sets are drafted from QUEST-GUIDE.md and reviewed by Cletus before they are built or logged (D-00228).
+- Decision: Chapter 1's 6 side missions (D-00197) are mostly everyday writ-board jobs, like clearing a road, escorting a merchant or recovering stolen goods. Exactly one of them has a follow-up job, to give the player a first taste of branching; that follow-up counts within the 6. This supersedes the earlier "some are branch follow-ups" wording and adds job flavor and follow-up count to D-00197 and D-00218; the count and unlock pacing still stand. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222, which also supersedes the Chapter 1 escort example (escorts start in Chapter 2). The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit and further Chapter 1 quest-set details are locked in D-00234; battle and writ rewards are coin and AP (D-00229). The Tempered Sword is locked in D-00232. Quest sets are drafted from QUEST-GUIDE.md and reviewed by Cletus before they are built or logged (D-00228).
 - Why: Cletus wanted the Chapter 1 side jobs to stay grounded everyday writs, with a single follow-up so the player gets a first taste of branching without a thick mission tree.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1481,7 +1513,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: The forgotten chapel's fragment of the Ifriti's older covenant (D-00216) is Chapter 1's only mythology hook; there is no second mythology beat at the chapter's end. Because the chapel is a hidden node, a player who skips the 2-node quest (D-00211, D-00213) may finish Chapter 1 without seeing any mythology, and that is acceptable. The fragment's wording, physical form, and how much it reveals stay open, as in D-00216.
+- Decision: The forgotten chapel's fragment of the Ifriti's older covenant (D-00216) is Chapter 1's only mythology hook; there is no second mythology beat at the chapter's end. Because the chapel is a hidden node, a player who skips the 2-node quest (D-00211, D-00213) may finish Chapter 1 without seeing any mythology, and that is acceptable. The fragment's wording, physical form, and how much it reveals are locked in D-00234.
 - Why: It keeps the opening simple while the player knows nothing about the world yet.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1489,7 +1521,7 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's 6 side missions (D-00197, D-00219) are Wolves on the Mill Road (town; a basic beast fight), first on the board; Tusks in the Barley (D-00225), a marked-beast hunt (Cyanwolf / Wanted!-style; target locked in D-00223: a huge wild boar, a mundane beast; posted by a farming village, D-00224, replacing The Salt Merchant's Escort), unlocking after the first story battle; Tithe Thieves (abbey; a straight fight with no flee-off-the-map-edge rule), also unlocking after the first story battle; The Castellan's Toll (castellan; fight a rival company at a ford) and Lost Sheep (shepherd; reach points on the map), both unlocking once the missing-patrol quest opens; and What the Thieves Left Behind, the one follow-up to Tithe Thieves (D-00219), a sealed letter leading to the bandits' camp, unlocking when Tithe Thieves is cleared. Escorts, dispatch quests, and expiring writs start in Chapter 2. This locks the specific missions, the follow-up, and the unlock points left open in D-00218 and D-00219; the count, unlock pacing, everyday flavor, single follow-up, and no-time-sensitive rule (D-00220) still stand. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities, and further details per mission, stay open.
+- Decision: Chapter 1's 6 side missions (D-00197, D-00219) are Wolves on the Mill Road (town; a basic beast fight), first on the board; Tusks in the Barley (D-00225), a marked-beast hunt (Cyanwolf / Wanted!-style; target locked in D-00223: a huge wild boar, a mundane beast; posted by a farming village, D-00224, replacing The Salt Merchant's Escort), unlocking after the first story battle; Tithe Thieves (abbey; a straight fight with no flee-off-the-map-edge rule), also unlocking after the first story battle; The Castellan's Toll (castellan; fight a rival company at a ford) and Lost Sheep (shepherd; reach points on the map), both unlocking once the missing-patrol quest opens; and What the Thieves Left Behind, the one follow-up to Tithe Thieves (D-00219), a sealed letter leading to the bandits' camp, unlocking when Tithe Thieves is cleared. Escorts, dispatch quests, and expiring writs start in Chapter 2. This locks the specific missions, the follow-up, and the unlock points left open in D-00218 and D-00219; the count, unlock pacing, everyday flavor, single follow-up, and no-time-sensitive rule (D-00220) still stand. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit and further Chapter 1 quest-set details are locked in D-00234; battle and writ rewards are coin and AP (D-00229). The Tempered Sword is locked in D-00232.
 - Why: Cletus locked the Chapter 1 set with both swaps from the FFTA/FFTA2 quest catalog research: replace the escort with a marked-beast hunt, and drop the flee-the-edge rule from Tithe Thieves. Escorts, dispatch quests, and expiring writs are held for Chapter 2, because the opening games do not teach those lessons in the first hours.
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next), [research/2026-11-24-ffta-quest-catalog.md](research/2026-11-24-ffta-quest-catalog.md)
 
@@ -1497,7 +1529,7 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: The Chapter 1 marked-beast hunt (D-00222), which replaces The Salt Merchant's Escort, has a huge wild boar as its target. The boar is a mundane beast, consistent with Chapter 1's only mythology hook being the chapel covenant fragment (D-00221). The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities stay open.
+- Decision: The Chapter 1 marked-beast hunt (D-00222), which replaces The Salt Merchant's Escort, has a huge wild boar as its target. The boar is a mundane beast, consistent with Chapter 1's only mythology hook being the chapel covenant fragment (D-00221). The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit is locked in D-00234 (high HP, a tusk charge with knockback, and a frenzy when wounded). Exact numbers stay open.
 - Why: Cletus picked a huge wild boar, a mundane beast, so the hunt stays a grounded Wanted!-style job and does not add a second mythology beat in Chapter 1.
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1513,7 +1545,7 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: The Chapter 1 marked-beast hunt (D-00223, D-00224) is named Tusks in the Barley. The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities stay open.
+- Decision: The Chapter 1 marked-beast hunt (D-00223, D-00224) is named Tusks in the Barley. The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit is locked in D-00234 (high HP, a tusk charge with knockback, and a frenzy when wounded). Exact numbers stay open.
 - Why: Cletus named the hunt Tusks in the Barley.
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1521,9 +1553,26 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: The Tusks in the Barley writ (D-00225) lists its client as "A Frustrated Farmer" rather than a named village. This changes only the client label of D-00224; the farming-village premise still stands (the boar keeps tearing up the village's fields). The boar's stats and abilities stay open.
+- Decision: The Tusks in the Barley writ (D-00225) lists its client as "A Frustrated Farmer" rather than a named village. This changes only the client label of D-00224; the farming-village premise still stands (the boar keeps tearing up the village's fields). The boar's kit is locked in D-00234 (high HP, a tusk charge with knockback, and a frenzy when wounded). Exact numbers stay open.
 - Why: A village name like "Casal Imbert" could read as a person's name to players. Cletus wanted the writ to list its client as "A Frustrated Farmer."
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
+
+
+### D-00232 · Tempered Sword: one tier up, no trade-off, teaches nothing
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: The chapel's good sword (D-00217) is named Tempered Sword. It is just one clear tier above the starting gear, with no trade-off, and it teaches nothing. It is a unique authored quest reward (D-00229), not a piece of teaching gear (D-00231). Exact numbers stay open for `src/config.js`.
+- Why: Cletus wanted a good sword with no lore tie, and confirmed this pick from the Chapter 1 quest-set draft, including that it teaches nothing.
+- Source: Cletus in chat, 2026-11-30; [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md), [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [QUEST-GUIDE.md](QUEST-GUIDE.md)
+
+### D-00234 · Chapter 1 quest-set draft approved
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Cletus approved the Chapter 1 quest-set picks in [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md). The 2-node quest (D-00211, D-00213) is named The Missing Patrol. The forgotten chapel (D-00212) is named The Chapel in the Brambles. The covenant fragment (D-00216) is a broken stone tablet with a short reading chalked beside it: "We, the Ifriti, keep the first covenant with the same God, in the old form, at the living waters." It reveals only that the Ifriti exist and keep an older covenant with the same God; it does not hint at an earlier crossing, name later figures, spell out covenant terms, or lock the eighth-day founding. The Tempered Sword is locked in D-00232. Side-mission clients are A Worried Miller (Wolves on the Mill Road), An Abbey Steward (Tithe Thieves and What the Thieves Left Behind), The Castellan (The Castellan's Toll), and A Shepherd (Lost Sheep), plus A Frustrated Farmer already locked (D-00226). Maps and objectives follow the approved draft: a dirt mill road at the treeline; torn-up barley fields at a village edge; an abbey tithe barn and yard; a river ford on a toll road; a hillside pasture; a hidden camp in the woods. Chapter 1 battle and writ rewards are coin and AP (D-00229); the chapel also awards the Tempered Sword. The boar (D-00223) has high HP, a tusk charge with knockback, and a frenzy when wounded; no adds; exact numbers stay open. Vorgath (D-00227) is an iron-and-ash war captain with a siege spear; his fight is a slam attack and one spawn wave; exact stats stay open, and he remains distinct from Sulthrane and later Demons.
+- Why: Cletus reviewed the draft set and approved these picks, and reworked ordinary writ rewards to coin and AP once the materials economy was scratched.
+- Source: Cletus in chat, 2026-11-30; [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md), [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [CHARACTERS.md → Vorgath](CHARACTERS.md#vorgath), [QUEST-GUIDE.md](QUEST-GUIDE.md), [TASKS.md → Next](TASKS.md#next)
 
 ## Recruiting
 

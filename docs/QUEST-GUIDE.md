@@ -37,9 +37,11 @@ Story and key chain links stay unmissable. In Chapter 1, every side writ is unmi
 
 ## Reward pacing
 
-Prefer trade-off upgrades over pure power. Ordinary loot should be variants and trade-off versions (a bit more defense for a bit less move, and so on). Shops remain the main source of teaching gear; a quest reward can be a modest variant, a little coin, or an occasional found piece, not a strict upgrade over everything in the chapter's shops.
+Winning a battle rewards coin and AP, at least for now (D-00229). There is no bits-and-bobs, materials, or loot economy. Do not pay writs in ordinary gear, crafting scraps, or trade-off loot variants.
 
-The forgotten chapel is a special case (D-00217): a good sword, a solid upgrade with no lore tie and no mythology mechanic. A minor trade-off on that sword is optional, and should stay minor if used. Exact numbers belong in `src/config.js` later; drafts may use relative language ("one clear tier above the starting sword").
+Unique authored items can still be quest rewards when they fit the quest. The Chapter 1 example is the chapel Tempered Sword: one tier above starting gear, no trade-off, teaches nothing (D-00217, D-00232). These are rare and intentional, not a regular payout. Skill-teaching gear is not a Chapter 1 reward (D-00231).
+
+Shops sell simple gear tiers that players churn through, FFTA2-style, with no weapon-customization rows (D-00233). Skills are learned by spending AP in a per-unit tree (D-00230); tree shape and AP amounts stay open. Exact coin and AP numbers belong in `src/config.js` later; drafts may use relative language ("a modest purse").
 
 ## Lore limits
 

@@ -1,6 +1,6 @@
 # Point-spend unlock trees (and hidden unlocks)
 
-*Research report, 2026-11-30. Page: [Unlock trees for Outremer gear](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/4b07c4b4-da02-411d-9df5-f0ca1867356d). Status: pending review. See [README.md](README.md). Nothing here is locked for Outremer. This file does not change the 2026-11-24 quest catalog or any decision.*
+*Research report, 2026-11-30. Page: [Unlock trees for Outremer gear](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/4b07c4b4-da02-411d-9df5-f0ca1867356d). Status: reviewed 2026-11-30; recommendation not adopted (D-00233, D-00230). Gear stays simple, with no Deep Rock-style tuning; customization lives in AP skill trees. Findings unchanged. See [README.md](README.md). Nothing here is locked for Outremer. This file does not change the 2026-11-24 quest catalog or any decision.*
 
 Cletus asked, after playing Deep Rock Galactic, about live-service unlock trees you spend special points on, including systems that do not let you see what you are buying, and how a gear unlock tree might work in Outremer. This report covers how those systems work, what players actually say about them, the visible-versus-hidden question, and four concrete options for Outremer.
 

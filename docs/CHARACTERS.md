@@ -439,10 +439,10 @@ The Act 1 Demon. An invented name, like Sulthrane. Locked 2026-11-29 (D-00227).
 Vorgath is the first true Demon the player faces. He serves Sulthrane. He attacks the holy stronghold in the Act 1 finale, the quest "Saint-Caller Calling for Aid," a step up from the opening Fiend, and a big deal for that reason.
 
 **Combat role**
-The Act 1 finale boss. Look and fight identity are still open, and should be distinct from later Demons and from Sulthrane.
+The Act 1 finale boss. **Locked 2026-11-30 (D-00234):** a slam attack and one wave of lesser spawn, then a straight fight; a clear step up from the opening Fiend. Exact stats stay open. Distinct from later Demons and from Sulthrane.
 
-**Visual brief**
-Open. Needs a look of his own, distinct from later Demons and from Sulthrane.
+**Visual brief (locked 2026-11-30, D-00234)**
+An iron-and-ash war captain with a siege spear, reading at normal unit height. A lieutenant of Sulthrane, not a smaller copy of the last boss: no broken crown, torn veil, or counterfeit gold. Exact sprite details stay open for art.
 
 ---
 
@@ -454,7 +454,7 @@ Named or implied roles that do not have briefs yet. Looks, names, and voices her
 - **The servant who warns them.** Slips the squad a warning so they inspect the lower keep anyway. Real-world, unnamed, courage only, no other facts.
 - **Dismas's company.** ~~The hunting party~~ **Superseded 2026-11-23 (D-00214):** The quest-taking company that rescues Tristan and becomes his first team. Natives of the other world; they take varied jobs from Eighth Day, some of which may be hunts. For the slice the company is Dismas plus two named companions (a Cynocephalus and a Hoopoe-kin); names and individual briefs are still undefined. ~~A trusted hunter~~ **Superseded 2026-11-23 (D-00214):** A trusted member of the company is mentioned as a possible bearer of the Act 3 "extra cost."
 - **Eighth Day figures.** The Order of the Eighth Day is the native holy order, a spiritual counterpart to the Templars. It has a holy stronghold as a house, posts jobs, and is already opposing Simeon. Aveline (and the others, before they were separated) joined it; Tristan's clan then becomes part of it, or at least takes its missions. An Eighth Day captain is another possible bearer of the Act 3 cost. No grand master, no uniform, and no named brothers or sisters are set. Their look should be designed as a group before individual briefs.
-- ~~**The Act 1 true Demon** (name TBD).~~ **Locked 2026-11-29 (D-00227):** **Vorgath.** The name, that he serves Sulthrane, and the Act 1 finale role are locked above. Look and fight identity are still open, and should be distinct from later Demons and from Sulthrane.
+- ~~**The Act 1 true Demon** (name TBD).~~ **Locked 2026-11-29 (D-00227):** **Vorgath.** The name, that he serves Sulthrane, and the Act 1 finale role are locked above. ~~Look and fight identity are still open, and should be distinct from later Demons and from Sulthrane.~~ **Locked 2026-11-30 (D-00234):** iron-and-ash war captain with a siege spear; a slam and one spawn wave. Exact stats stay open.
 
 Lesser enemy kinds (Imps, Wretches, Blights, Hollows, Gheists, the Fallen, Fiends, and later Demons) are bestiary terms, not characters, and are out of scope here.
 
