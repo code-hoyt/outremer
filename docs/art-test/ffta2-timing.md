@@ -15,7 +15,7 @@ Owner feedback: idle walk and tile-to-tile movement both felt a little fast. No 
 - **Per-tile move (A and B, camera-tracked with phase correlation):** A, about 5-6 tiles with stairs in about 2.1 s (about 0.35-0.42 s per tile). B, about 3-4 tiles up stairs in about 1.4-1.6 s (about 0.40-0.50 s per tile). Confidence: medium. Both moves included stairs, the camera follows the unit, and the tile counts are estimates. Flat ground is probably at the lower end.
 - **Moving walk cadence:** not cleanly measurable (the camera pans and the sprite is small). It is derived from one stride per tile, which matches FFT's WalkTo being about 2.3x the idle cadence.
 
-## Values (src/config.js)
+## Values (src/config.ts)
 
 | Setting | Old | New |
 |---|---|---|

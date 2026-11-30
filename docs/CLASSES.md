@@ -2,7 +2,7 @@
 
 Home for every class: race lock, role, weapons, armor, signature, actions, reactions, passives, kit status, saved ideas and open questions. System rules live in [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18). Lore and look notes live in [WORLD.md](WORLD.md).
 
-Numbers (MOV, JUMP, multipliers, durations) go in `src/config.js` when built, unless a value is already locked here.
+Numbers (MOV, JUMP, multipliers, durations) go in `src/config.ts` when built, unless a value is already locked here.
 
 ---
 
@@ -45,17 +45,17 @@ Moved from WORLD.md. Cultural callings stay there; the class-direction sentences
 - **Rebuke:** when a profane enemy hits the knight with magic, it takes holy damage back
 
 **Passives (picked 2026-11-18):**
-- **Last Stand** (picked 2026-11-17) is an equippable passive, not an action: the lower the knight's HP, the harder its holy strikes hit. Its scaling numbers are still to be tuned and will go in `src/config.js` when it's built.
+- **Last Stand** (picked 2026-11-17) is an equippable passive, not an action: the lower the knight's HP, the harder its holy strikes hit. Its scaling numbers are still to be tuned and will go in `src/config.ts` when it's built.
 - **Holy Ground:** the tile the knight stands on counts as holy for him alone, buffing only the knight; no movement penalty
 
-**Kit status:** complete (2026-11-18). 6 actions, 2 reactions, 2 passives; numbers go in `src/config.js` when built.
+**Kit status:** complete (2026-11-18). 6 actions, 2 reactions, 2 passives; numbers go in `src/config.ts` when built.
 
 **Ideas kept for later:** Crusader's Charge; reactions Riposte of the Cross, Shield Wall and Bodyguard; passives Equip Shield, Vow of Poverty, Brother-in-Arms and Penitent.
 
 **Open questions:**
 - The Templar Knight's limitation is still open; leave it open until Cletus decides.
 - Whether it carries a built-in limit (such as a Rule it must keep) is still open, so don't lock one in yet.
-- Scaling numbers for Last Stand and the other moves are still to be tuned and will go in `src/config.js` when built.
+- Scaling numbers for Last Stand and the other moves are still to be tuned and will go in `src/config.ts` when built.
 
 ### Oath Mage
 
@@ -70,15 +70,15 @@ Moved from WORLD.md. Cultural callings stay there; the class-direction sentences
 **Signature (locked 2026-11-18):** **Seal the Page**, learned late (see Actions).
 
 **Actions — oath rules (picked / locked 2026-11-17):**
-- **Duration (changed 2026-11-18):** every oath lasts 3 turns and is then fulfilled; still always ends if the Oath Mage falls. 3 is a starting value in `src/config.js`, open to balancing. Replaces the 2026-11-17 rule below.
-- ~~Duration (locked 2026-11-17):~~ superseded 2026-11-18: every oath always ends if the Oath Mage falls. On top of that, each oath has a balancing duration matched to the strength of its buff: stronger oaths last a set number of rounds, and milder ones last until the battle ends or the law breaks. Each oath's duration will go in `src/config.js`.
+- **Duration (changed 2026-11-18):** every oath lasts 3 turns and is then fulfilled; still always ends if the Oath Mage falls. 3 is a starting value in `src/config.ts`, open to balancing. Replaces the 2026-11-17 rule below.
+- ~~Duration (locked 2026-11-17):~~ superseded 2026-11-18: every oath always ends if the Oath Mage falls. On top of that, each oath has a balancing duration matched to the strength of its buff: stronger oaths last a set number of rounds, and milder ones last until the battle ends or the law breaks. Each oath's duration will go in `src/config.ts`.
 - **Oath finishers stay open (2026-11-17):** besides rounds or battle end, an oath can also end on other conditions, such as a number of kills, a number of deaths or items used. Keep the possibilities open, and don't lock the list.
-- **Stacking (locked 2026-11-17):** oaths stack, and stacking oaths means stacking laws, so the player chooses how much risk to take. Each oath is either **once per battle** (only one copy can be active, even with several Oath Mages, and it can't be sworn again unless it breaks) or **stackable** (for example, maybe Attack: each Oath Mage can swear it, the team buff stacks, and every copy adds its own random law). Which oaths stack, and any caps, will be set per oath in `src/config.js`.
+- **Stacking (locked 2026-11-17):** oaths stack, and stacking oaths means stacking laws, so the player chooses how much risk to take. Each oath is either **once per battle** (only one copy can be active, even with several Oath Mages, and it can't be sworn again unless it breaks) or **stackable** (for example, maybe Attack: each Oath Mage can swear it, the team buff stacks, and every copy adds its own random law). Which oaths stack, and any caps, will be set per oath in `src/config.ts`.
 - **Single-target oaths (2026-11-17):** some powerful oaths (for example auto-resurrection) affect only one unit instead of the team. Each mage can place one, so bringing several Oath Mages lets you cover several units, one each.
 
 **Actions kept (picked 2026-11-18):**
 - **Seal the Page**: write an enemy's name in the book so one of the team's laws binds them too; if they break it, they suffer the oath's penalty. Meant as one of the last, most powerful moves the class learns (Cletus: "sounds powerful").
-- **Oaths (picked 2026-11-18):** **Oath of Arms** (team Attack up), **Oath of Iron** (team Defense up), **Oath of the Wind** (team Speed up), **Oath of the Heights** (team Move and Jump up), **Oath of Flame** (team Magic up), and **Oath of Return** (single-target: that unit gets back up once if it falls). Each team oath adds a random law; buff sizes, durations and stacking are set per oath in `src/config.js`.
+- **Oaths (picked 2026-11-18):** **Oath of Arms** (team Attack up), **Oath of Iron** (team Defense up), **Oath of the Wind** (team Speed up), **Oath of the Heights** (team Move and Jump up), **Oath of Flame** (team Magic up), and **Oath of Return** (single-target: that unit gets back up once if it falls). Each team oath adds a random law; buff sizes, durations and stacking are set per oath in `src/config.ts`.
 - **Covenant (picked 2026-11-18):** strengthen one active oath, but its law is drawn from the harsher half of the pool.
 - **No attack skill (Cletus, 2026-11-18):** the Oath Mage needs no damage action; like every unit it can make a basic weapon attack (weak with a book). FFTA2 precedent: White Mage, Bard and Dancer had no damaging skills. **No escape move:** no way to end an oath safely early; making or breaking oaths is the player's choice (Release and Recitation rejected).
 - **Idea kept (2026-11-18):** some oaths aimed at enemies (timed like all oaths).
@@ -96,7 +96,7 @@ More laws can be added after the slice. The Oath Mage may not be in the slice at
 - **Word Kept**: any buff on this unit lasts 1 extra turn.
 - **Burden of the Law**: +1 to all stats while any law is active on this unit's team, −1 to all stats while none is.
 
-**Kit status:** complete (2026-11-18). Numbers go in `src/config.js` during balancing. Look notes (paper wards) live in [WORLD.md](WORLD.md#first-race-classes).
+**Kit status:** complete (2026-11-18). Numbers go in `src/config.ts` during balancing. Look notes (paper wards) live in [WORLD.md](WORLD.md#first-race-classes).
 
 **Ideas kept for later:** Covenant-Keeper, Truthsayer, Ember-Sworn and Witness (other Ifriti class ideas).
 
@@ -105,8 +105,8 @@ More laws can be added after the slice. The Oath Mage may not be in the slice at
 **Passive ideas not picked (2026-11-18):** Witness Me (allies within 2 tiles gain accuracy, this unit draws more aggro), Ink-Stained (items hit a 1-tile cross but weaker), Silver Tongue (enemy statuses and own buffs both expire a turn sooner).
 
 **Open questions:**
-- ~~The list of limitations~~ locked 2026-11-23 (see Law pool above). Still open: the numbers (which will go in `src/config.js`).
-- ~~Whether oaths stack~~ **superseded (2026-11-17):** the same day's notes also lock stacking (oaths stack; which oaths stack, and any caps, are set per oath in `src/config.js`). The earlier "still open: … and whether oaths stack" line is kept here only so that wording is not lost.
+- ~~The list of limitations~~ locked 2026-11-23 (see Law pool above). Still open: the numbers (which will go in `src/config.ts`).
+- ~~Whether oaths stack~~ **superseded (2026-11-17):** the same day's notes also lock stacking (oaths stack; which oaths stack, and any caps, are set per oath in `src/config.ts`). The earlier "still open: … and whether oaths stack" line is kept here only so that wording is not lost.
 - Oath finishers stay open (2026-11-17), as above.
 
 ### Shieldbrother
@@ -141,13 +141,13 @@ More laws can be added after the slice. The Oath Mage may not be in the slice at
 
 **Passive ideas not picked (2026-11-19):** Pack-Bulwark (+defense per other Cynocephalus on the team), Iron Jaw (immune to stun and sleep, slightly more magic damage taken), Heavy Footing (+1 defense per height tile above the attacker, −1 jump), Shoulder to Shoulder (+defense per adjacent ally, −defense alone), Scent of Blood (see every enemy's HP, small hit bonus under half HP), Loyal Hound (attack and defense up for the battle when an adjacent ally falls), Sure-Footed (no rough-ground move penalty, −1 jump), Watchdog (enemies entering an adjacent tile must stop).
 
-**Kit status:** complete (2026-11-19). Lean by design: 5 actions, 1 reaction, 2 passives; more can be added in balancing. Numbers go in `src/config.js`.
+**Kit status:** complete (2026-11-19). Lean by design: 5 actions, 1 reaction, 2 passives; more can be added in balancing. Numbers go in `src/config.ts`.
 
 **Ideas kept for later:** **Howler** (a war-cry guardian that draws attention and shakes enemy morale) is kept as its own future Cynocephali class.
 
 **Open questions:**
 - Tower shields might come later as separate equipment, but that isn't decided.
-- The numbers are still open and will go in `src/config.js` when built.
+- The numbers are still open and will go in `src/config.ts` when built.
 
 ### Rooster
 
@@ -226,7 +226,7 @@ More laws can be added after the slice. The Oath Mage may not be in the slice at
 **Ideas kept for later:** Stooping Dive, Glide-Cut, Iron Cage Turned, Old Grudge, Featherfall Ward, Banish, Hunter's Mark, Unmask and Flurry. Other Peri class ideas: Cage-Breaker, Grudge-Bearer, Skyblade and Ward-Archer (plus the earlier list under Racial callings).
 
 **Open questions:**
-- The numbers are still open and will go in `src/config.js` when built.
+- The numbers are still open and will go in `src/config.ts` when built.
 
 ---
 
@@ -234,7 +234,7 @@ More laws can be added after the slice. The Oath Mage may not be in the slice at
 
 The 2026-11-12 class-list draft is kept below because parts of it are still valid. **It is not the live kit source.** Where it conflicts with a later locked decision, the item is marked **superseded** (newer date wins). The original banner ("DRAFT. Nothing in this file is locked.") is itself **superseded (2026-11-18):** the [unit kit template](DESIGN.md#unit-kit-template-locked-2026-11-18) is locked, and the Templar Knight kit is complete.
 
-It was built on the locked answers in [DESIGN.md → Classes and races](DESIGN.md#classes-and-races--open-questions-2026-11-11) (Q1–Q15) and the races in [research/RACES.md](research/RACES.md). Names in this draft are working titles. Numbers (MOV, JUMP, multipliers) are starting points for tuning in `src/config.js`.
+It was built on the locked answers in [DESIGN.md → Classes and races](DESIGN.md#classes-and-races--open-questions-2026-11-11) (Q1–Q15) and the races in [research/RACES.md](research/RACES.md). Names in this draft are working titles. Numbers (MOV, JUMP, multipliers) are starting points for tuning in `src/config.ts`.
 
 ### Ground rules this draft follows (all locked)
 - **Free class switching** between battles, never mid-fight. Class sets **MOV / JUMP / terrain**; learned abilities are kept.

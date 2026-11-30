@@ -7,7 +7,7 @@ Living list of open **design decisions**. Every locked decision is in [DECISIONS
 - New ideas go to the **Parking lot**, not into Now, so they don't pull us sideways.
 - This file is updated with every design commit.
 - Quest sets are drafted from [QUEST-GUIDE.md](QUEST-GUIDE.md) and reviewed by Cletus before they are built or logged as decisions (D-00228).
-- Approved quests live in [`src/quests.js`](../src/quests.js), the source of truth for the Quest Index. Drafts move into that file after approval; see [QUEST-GUIDE.md](QUEST-GUIDE.md).
+- Approved quests live in [`src/quests.ts`](../src/quests.ts), the source of truth for the Quest Index. Drafts move into that file after approval; see [QUEST-GUIDE.md](QUEST-GUIDE.md).
 - Build work (slice milestones, engine, deploys) lives on the GitHub board, not here. Each build issue is a [SLICE-PLAN.md](SLICE-PLAN.md) milestone. The Stage 4 plan is in [ROADMAP.md](ROADMAP.md).
 
 ## Now
@@ -57,4 +57,4 @@ Decisions only he can make.
 - Revisit the Hooded Figure encounter order. It is a working draft, a good start, not locked, and Cletus is not in love with it yet. See [STORY.md](STORY.md).
 - ~~Name the Act 1 Demon (the first true Demon, at the holy stronghold).~~ **Locked 2026-11-29 (D-00227):** the Act 1 Demon is named Vorgath, an invented name like Sulthrane; he serves Sulthrane. See [STORY.md](STORY.md) and [CHARACTERS.md](CHARACTERS.md).
 - Decide the past holy event that gave the Order of the Eighth Day its name. See [WORLD.md](WORLD.md).
-- Older build-adjacent ideas stay in the [ROADMAP.md parking lot](ROADMAP.md). Slice engineering unknowns (stat rescale, world-map implementation (M7; structure locked as D-00210), mission-tree format, TypeScript and renderer, art pipeline, audio trial) live with their milestones on the board; see [SLICE-PLAN.md](SLICE-PLAN.md).
+- Older build-adjacent ideas stay in the [ROADMAP.md parking lot](ROADMAP.md). Slice engineering unknowns (stat rescale, world-map implementation (M7; structure locked as D-00210), mission-tree format, ~~TypeScript and renderer~~ **Locked 2026-11-30 (D-00241):** TypeScript with our own engine and WebGL2 renderer, Electron for Steam; M1 shipped in v0.15.0, and the renderer's low-end phone GPU risk is tracked with M2, art pipeline, audio trial) live with their milestones on the board; see [SLICE-PLAN.md](SLICE-PLAN.md).

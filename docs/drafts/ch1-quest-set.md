@@ -1,6 +1,6 @@
 # Chapter 1 quest set
 
-**Status: Approved 2026-11-30 (D-00229, D-00232, D-00234).** Cletus reviewed this set and approved the picks below. Ordinary writ rewards were reworked to coin and AP (D-00229). Alternatives from the draft were not taken. Exact numbers stay open for `src/config.js`.
+**Status: Approved 2026-11-30 (D-00229, D-00232, D-00234).** Cletus reviewed this set and approved the picks below. Ordinary writ rewards were reworked to coin and AP (D-00229). Alternatives from the draft were not taken. Exact numbers stay open for `src/config.ts`.
 
 Already locked before this review: the six side-mission titles and unlock waves (D-00222), Tusks in the Barley and its client "A Frustrated Farmer" (D-00225, D-00226), the missing-patrol plot and forgotten chapel (D-00211–D-00213), the good-sword and covenant-fragment *kinds* (D-00216, D-00217), Chapter 1's only mythology hook (D-00221), and the name Vorgath (D-00227).
 

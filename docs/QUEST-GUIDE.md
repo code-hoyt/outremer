@@ -41,7 +41,7 @@ Winning a battle rewards coin and AP, at least for now (D-00229). There is no bi
 
 Unique authored items can still be quest rewards when they fit the quest. The Chapter 1 example is the chapel Tempered Sword: one tier above starting gear, no trade-off, teaches nothing (D-00217, D-00232). These are rare and intentional, not a regular payout. Skill-teaching gear is not a Chapter 1 reward (D-00231).
 
-Shops sell simple gear tiers that players churn through, FFTA2-style, with no weapon-customization rows (D-00233). Skills are learned by spending AP in a per-unit, per-class tree (D-00230, D-00235, D-00236); AP from battle goes to the class fought as (D-00237). Tree shape is locked; AP costs per skill stay open. Exact coin and AP numbers belong in `src/config.js` later; drafts may use relative language ("a modest purse").
+Shops sell simple gear tiers that players churn through, FFTA2-style, with no weapon-customization rows (D-00233). Skills are learned by spending AP in a per-unit, per-class tree (D-00230, D-00235, D-00236); AP from battle goes to the class fought as (D-00237). Tree shape is locked; AP costs per skill stay open. Exact coin and AP numbers belong in `src/config.ts` later; drafts may use relative language ("a modest purse").
 
 ## Lore limits
 
@@ -55,14 +55,14 @@ Writ and board in-world names stay open until locked (D-00215).
 
 ## Quest index (source of truth)
 
-The quest catalog is [`src/quests.js`](../src/quests.js). That file is the source of truth for approved and drafted quests. The searchable Quest Index Page is generated from it, and is a view of the file, not a second list. The live prototype still reads [`src/missions.js`](../src/missions.js) and does not import this catalog yet.
+The quest catalog is [`src/quests.ts`](../src/quests.ts). That file is the source of truth for approved and drafted quests. The searchable Quest Index Page is generated from it, and is a view of the file, not a second list. The live prototype still reads [`src/missions.ts`](../src/missions.ts) and does not import this catalog yet.
 
 ### How to add a quest
 
 1. Draft the chapter's full set in `docs/drafts/`, following this guide (D-00228).
 2. Wait for Cletus to review and approve the set. Do not add unapproved picks to the catalog, and do not treat a draft file as canon.
-3. After approval, add one entry per quest to `src/quests.js`. Use `status: "approved"`. Include `id`, `name`, `chapter`, `type`, `client`, `objective`, `unlock`, `rewards`, `status`, `decisions`, and `notes`. Add `map` or `follows` when they are known.
-4. Leave exact coin and AP amounts as `"TBD"` until they are set in `src/config.js`. Do not invent numbers. Unique authored items (like the Tempered Sword) go in `rewards.items`.
+3. After approval, add one entry per quest to `src/quests.ts`. Use `status: "approved"`. Include `id`, `name`, `chapter`, `type`, `client`, `objective`, `unlock`, `rewards`, `status`, `decisions`, and `notes`. Add `map` or `follows` when they are known.
+4. Leave exact coin and AP amounts as `"TBD"` until they are set in `src/config.ts`. Do not invent numbers. Unique authored items (like the Tempered Sword) go in `rewards.items`.
 5. Batch-log the approved picks in [DECISIONS.md](DECISIONS.md) in the same pass as other locked answers for that set.
 6. Refresh the Quest Index Page from the updated file.
 

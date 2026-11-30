@@ -131,11 +131,19 @@ Entry format:
 
 ### D-00030 · Grow this codebase in TypeScript
 - Date: 2026-11-02
-- Status: Active
+- Status: Active (in part; the renderer and the Steam shell are replaced by [D-00241](#d-00241--typescript-with-our-own-engine-and-webgl2-renderer-electron-for-steam), 2026-11-30)
 - Replaces: none
-- Decision: Grow this codebase: TypeScript plus a renderer (e.g. PixiJS), Capacitor for phones, Tauri or Electron for Steam; keep the balance sim and engine-agnostic rules modules.
+- Decision: Grow this codebase: TypeScript plus ~~a renderer (e.g. PixiJS)~~ **Superseded 2026-11-30 (D-00241):** our own engine layer and a fully homemade WebGL2 renderer, no PixiJS, Capacitor for phones, ~~Tauri or Electron~~ **Superseded 2026-11-30 (D-00241):** Electron for Steam; keep the balance sim and engine-agnostic rules modules.
 - Why: Godot would lose the JS sim; Unity meant licensing and a full rebuild.
-- Source: [archive/stage3-decisions.md → 9. Tech ✅](archive/stage3-decisions.md#9-tech-)
+- Source: [archive/stage3-decisions.md → 9. Tech ✅](archive/stage3-decisions.md#9-tech-); refined by [D-00241](#d-00241--typescript-with-our-own-engine-and-webgl2-renderer-electron-for-steam)
+
+### D-00241 · TypeScript with our own engine and WebGL2 renderer; Electron for Steam
+- Date: 2026-11-30
+- Status: Active
+- Replaces: [D-00030](#d-00030--grow-this-codebase-in-typescript) (in part: the renderer and the Steam shell; TypeScript, Capacitor, the sim and engine-agnostic rules still stand)
+- Decision: Outremer stays in TypeScript, with our own engine layer (loop, scenes, input, iso camera and depth sort, UI, saves) and a fully homemade WebGL2 renderer behind a `Renderer` interface; no PixiJS. Electron, not Tauri, wraps the Steam build; Steam and Steam Deck are the main desktop targets. Consoles are a maybe, reached later by a port, so the rules stay deterministic and portable and golden battle logs (seed + inputs + expected outcome) are the spec any port must reproduce. C++20 + SDL3 was the runner-up; Cletus would consider C++ for a heavier future project.
+- Why: After the engine and language review, Cletus chose TypeScript with the fully homemade renderer ("Steam, and even the Steam Deck, are what I truly fancy. But C++ does sound pretty sick... But for now, I will choose TypeScript with the fully homemade renderer"); rewrite cost was explicitly not a concern, and Electron avoids Tauri's WebKitGTK performance on the Steam Deck.
+- Source: Cletus in chat, 2026-11-30; [research/2026-11-30-engine-language-review.md](research/2026-11-30-engine-language-review.md) ([Page](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/b3735269-ff84-4d99-ac5a-c64dc27ceda5)), [GAME-BRIEF.md](GAME-BRIEF.md), [SLICE-PLAN.md → M1, M2, big unknown 4](SLICE-PLAN.md#big-unknowns)
 
 ### D-00031 · Cletus solo; publishers after the slice
 - Date: 2026-11-02
@@ -239,7 +247,7 @@ Entry format:
 - Date: 2026-11-02
 - Status: Active
 - Replaces: none
-- Decision: Every walkable tile on every map must be reachable by a MOV 2 / JUMP 2 unit (also held to JUMP 1), checked by `tools/reach.mjs`.
+- Decision: Every walkable tile on every map must be reachable by a MOV 2 / JUMP 2 unit (also held to JUMP 1), checked by `tools/reach.ts`.
 - Why: High ground was unreachable for many units and gave the archer total dominance.
 - Source: [DESIGN.md → Map rule: everywhere is reachable (v0.10)](DESIGN.md#map-rule-everywhere-is-reachable-v010)
 
@@ -1602,7 +1610,7 @@ Entry format:
 - Date: 2026-11-30
 - Status: Active
 - Replaces: none
-- Decision: The chapel's good sword (D-00217) is named Tempered Sword. It is just one clear tier above the starting gear, with no trade-off, and it teaches nothing. It is a unique authored quest reward (D-00229), not a piece of teaching gear (D-00231). Exact numbers stay open for `src/config.js`.
+- Decision: The chapel's good sword (D-00217) is named Tempered Sword. It is just one clear tier above the starting gear, with no trade-off, and it teaches nothing. It is a unique authored quest reward (D-00229), not a piece of teaching gear (D-00231). Exact numbers stay open for `src/config.ts`.
 - Why: Cletus wanted a good sword with no lore tie, and confirmed this pick from the Chapter 1 quest-set draft, including that it teaches nothing.
 - Source: Cletus in chat, 2026-11-30; [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md), [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [QUEST-GUIDE.md](QUEST-GUIDE.md)
 
@@ -1621,7 +1629,7 @@ Entry format:
 - Replaces: none
 - Decision: Tusks in the Barley and Tithe Thieves unlock after Wolves on the Mill Road is cleared, not after the first story battle. This changes only the second-wave unlock of D-00222; the six missions, the other unlock waves (Wolves first on the board; The Castellan's Toll and Lost Sheep when The Missing Patrol opens; What the Thieves Left Behind when Tithe Thieves is cleared), and the no-time-sensitive rule still stand.
 - Why: Cletus wanted the second wave to open after Wolves on the Mill Road is cleared. "After the first story battle" was ambiguous once the board opened with a single writ, because the Fiend rescue fight happens before the board opens.
-- Source: Cletus in chat, 2026-11-30; [QUEST-GUIDE.md](QUEST-GUIDE.md), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [src/quests.js](../src/quests.js), [TASKS.md → Next](TASKS.md#next)
+- Source: Cletus in chat, 2026-11-30; [QUEST-GUIDE.md](QUEST-GUIDE.md), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [src/quests.ts](../src/quests.ts), [TASKS.md → Next](TASKS.md#next)
 
 ## Recruiting
 
@@ -1909,7 +1917,7 @@ Entry format:
 - Date: 2026-10-31
 - Status: Active
 - Replaces: none
-- Decision: Tuning values live in `src/config.js` so balance changes need no code changes.
+- Decision: Tuning values live in `src/config.ts` so balance changes need no code changes.
 - Why: Not recorded
 - Source: [ROADMAP.md → Working rules](ROADMAP.md#working-rules), [SLICE-PLAN.md → Milestones, in build order](SLICE-PLAN.md#milestones-in-build-order)
 

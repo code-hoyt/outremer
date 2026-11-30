@@ -7,7 +7,7 @@ Index of the design and research docs. Locked rules live in the living files bel
 - [GAME-BRIEF.md](GAME-BRIEF.md) — one-page brief, as of Stage 3, with later locks noted there.
 - [DESIGN.md](DESIGN.md) — locked system decisions (pillars, kit template, races, combat rules, art scale).
 - [TASKS.md](TASKS.md) — open design questions (Now / Next / Waiting / Parking lot).
-- [QUEST-GUIDE.md](QUEST-GUIDE.md) — working rules for drafting a chapter's quest set; Cletus reviews the set before it is built (D-00228). The catalog itself, the source of truth for the Quest Index, lives in [`src/quests.js`](../src/quests.js).
+- [QUEST-GUIDE.md](QUEST-GUIDE.md) — working rules for drafting a chapter's quest set; Cletus reviews the set before it is built (D-00228). The catalog itself, the source of truth for the Quest Index, lives in [`src/quests.ts`](../src/quests.ts).
 - [ROADMAP.md](ROADMAP.md) — stages, done-when, and the parking lot for build ideas.
 - [SLICE-PLAN.md](SLICE-PLAN.md) — Stage 4 vertical-slice milestones.
 - [WORLD.md](WORLD.md) — lore: races, places, culture, look notes.

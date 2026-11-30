@@ -22,7 +22,7 @@
 
 **Platforms.** Phone first, plus Steam with full controller support. Touch, controller and keyboard all work everywhere. Switch is a stretch at most.
 
-**Tech.** This codebase grows up: TypeScript and a real renderer (e.g. PixiJS), wrapped with Capacitor for phones and Tauri or Electron for Steam. We keep the balance simulator.
+**Tech.** This codebase grows up: TypeScript and ~~a real renderer (e.g. PixiJS)~~ **Superseded 2026-11-30 (D-00241):** our own engine layer and a fully homemade WebGL2 renderer (no PixiJS), wrapped with Capacitor for phones and ~~Tauri or Electron~~ **Superseded 2026-11-30 (D-00241):** Electron for Steam, with Steam and the Steam Deck as the main desktop targets. Consoles are a maybe, reached later by a port; the rules stay deterministic and portable, with golden battle logs as the spec. We keep the balance simulator. Since v0.15.0 (M1) the game is TypeScript, built with Vite and tested in CI.
 
 **Team.** Cletus, with Guilhem · Illuminator on art, and Tancred trialing audio. Publishers get decided after the vertical slice.
 
