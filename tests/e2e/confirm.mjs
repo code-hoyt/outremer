@@ -35,10 +35,12 @@ const inBattle = async () => !(await picker()) && (await O(() => !window.__outre
 await O(() => localStorage.clear()); await page.reload({ waitUntil: 'networkidle' });
 // --- creator: dragging across a stat's − / ＋ button changes nothing; a tap does
 await tap('#create-hero'); await tap('[data-por="1"]'); await tap('#cr-next'); await tap('#cr-next');
-const val = () => page.textContent('#create [data-val="mgt"]');
+// the roll is random (Math.random): use the first stat that is above its minimum, so − is enabled
+const st = await O(() => document.querySelector('#create [data-lo]:not([disabled])').dataset.lo);
+const val = () => page.textContent(`#create [data-val="${st}"]`);
 const v0 = await val();
-await drag('#create [data-lo="mgt"]', -60); assert((await val()) === v0, 'drag over − MGT changes nothing');
-await tap('#create [data-lo="mgt"]'); await page.waitForTimeout(100); assert(Number(await val()) === Number(v0) - 1, 'tap − MGT lowers it by 1');
+await drag(`#create [data-lo="${st}"]`, -60); assert((await val()) === v0, `drag over − ${st} changes nothing`);
+await tap(`#create [data-lo="${st}"]`); await page.waitForTimeout(100); assert(Number(await val()) === Number(v0) - 1, `tap − ${st} lowers it by 1`);
 console.log('creator: drag ignored, tap works');
 await tap('#cr-next'); await page.locator('#cr-name').tap(); await page.locator('#cr-name').fill(''); await page.keyboard.type('Sister Clare'); await tap('#cr-next');
 await waitPicker('title'); await tap('#mission-board'); await waitPicker('missions');
