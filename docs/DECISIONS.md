@@ -1465,7 +1465,7 @@ Entry format:
 - Date: 2026-11-24
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's 6 side missions (D-00197) are mostly everyday writ-board jobs, like clearing a road, escorting a merchant or recovering stolen goods. Exactly one of them has a follow-up job, to give the player a first taste of branching; that follow-up counts within the 6. This supersedes the earlier "some are branch follow-ups" wording and adds job flavor and follow-up count to D-00197 and D-00218; the count and unlock pacing still stand. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222, which also supersedes the Chapter 1 escort example (escorts start in Chapter 2). The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities, and further details per mission, stay open.
+- Decision: Chapter 1's 6 side missions (D-00197) are mostly everyday writ-board jobs, like clearing a road, escorting a merchant or recovering stolen goods. Exactly one of them has a follow-up job, to give the player a first taste of branching; that follow-up counts within the 6. This supersedes the earlier "some are branch follow-ups" wording and adds job flavor and follow-up count to D-00197 and D-00218; the count and unlock pacing still stand. No Chapter 1 side missions are time-sensitive or missable (D-00220). The six missions and their unlock waves are locked in D-00222, which also supersedes the Chapter 1 escort example (escorts start in Chapter 2). The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's stats and abilities, and further details per mission, stay open. Quest sets are drafted from QUEST-GUIDE.md and reviewed by Cletus before they are built or logged (D-00228).
 - Why: Cletus wanted the Chapter 1 side jobs to stay grounded everyday writs, with a single follow-up so the player gets a first taste of branching without a thick mission tree.
 - Source: Cletus in chat, 2026-11-24; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next)
 
@@ -1878,3 +1878,11 @@ Entry format:
 - Decision: American spelling everywhere in chat, docs and code.
 - Why: Not recorded
 - Source: [README.md → Conventions](README.md#conventions), commit 97cb35b
+
+### D-00228 · Quest sets are drafted from a guide and reviewed as a set
+- Date: 2026-11-29
+- Status: Active
+- Replaces: none
+- Decision: An agent drafts each chapter's quest set from [QUEST-GUIDE.md](QUEST-GUIDE.md). Cletus reviews the full set before any of it is built, and before the picks are batch-logged as decisions. He keeps the calls on story beats, main characters, and reveals. This does not change the locked Chapter 1 job flavor, unlock pacing, type limits, or lore limits in D-00218, D-00219, D-00220, D-00221, and D-00222.
+- Why: Cletus does not need to be fully involved in naming and designing every quest. An agent can draft them with proper guidance, and he will review each chapter's set before it is built.
+- Source: Cletus in chat, 2026-11-29; [QUEST-GUIDE.md](QUEST-GUIDE.md), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [TASKS.md → How this works](TASKS.md#how-this-works)
