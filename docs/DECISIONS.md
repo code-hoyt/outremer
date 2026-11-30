@@ -1197,7 +1197,7 @@ Entry format:
 - Date: 2026-11-09
 - Status: Active
 - Replaces: none
-- Decision: Rescue fight against a Fiend, minor quests with the hunters, then the finale 'Saint-Caller Calling for Aid' against the first true Demon at the holy stronghold where Aveline is; the map game begins there.
+- Decision: Rescue fight against a Fiend, minor quests with the hunters, then the finale 'Saint-Caller Calling for Aid' against the first true Demon at the holy stronghold where Aveline is; the map game begins there. That Demon is named Vorgath (D-00227).
 - Why: Not recorded
 - Source: [STORY.md → Act 1 beats after the tear (LOCKED 2026-11-09)](STORY.md#act-1-beats-after-the-tear-locked-2026-11-09)
 
@@ -1336,6 +1336,14 @@ Entry format:
 - Decision: Dismas's crew is a general quest-taking clan or company, not narrowly a hunting party. They take varied jobs, some of which may be hunts.
 - Why: Cletus did not want the early game to focus too narrowly on hunting. This clarifies the wording of D-00083, D-00085, D-00194, D-00195, and D-00199; the rescue, first-team, roster-size, and race facts in those entries still stand.
 - Source: [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [CHARACTERS.md → Dismas](CHARACTERS.md#dismas)
+
+### D-00227 · Act 1 Demon is named Vorgath
+- Date: 2026-11-29
+- Status: Active
+- Replaces: none
+- Decision: The Act 1 Demon, the first true Demon, who attacks the holy stronghold in "Saint-Caller Calling for Aid" (D-00085), is named Vorgath. The name is invented, in the same way as Sulthrane. Vorgath serves Sulthrane. Look and fight identity stay open.
+- Why: Cletus named the Act 1 Demon Vorgath, an invented name like Sulthrane.
+- Source: Cletus in chat, 2026-11-29; [STORY.md → Act 1 beats after the tear (LOCKED 2026-11-09)](STORY.md#act-1-beats-after-the-tear-locked-2026-11-09), [CHARACTERS.md → Vorgath](CHARACTERS.md#vorgath), [TASKS.md → Parking lot](TASKS.md#parking-lot), [DESIGN.md → Bestiary terms (LOCKED 2026-11-09)](DESIGN.md#bestiary-terms-locked-2026-11-09)
 
 ## Characters
 

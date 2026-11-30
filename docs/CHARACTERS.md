@@ -413,10 +413,11 @@ Example direction (not locked, not lines): a claim, a dismissal of the saints, o
 - **Simeon:** servant and door.
 - **Guérin:** the real-world hand, known through that bond.
 - **Vaskar:** a soul already nearly spent.
+- **Vorgath:** a true Demon who serves him, and the Act 1 finale at the holy stronghold (D-00227).
 - **The saints and angels:** the host that stands with the party in the last fight.
 
 **Combat role**
-Final boss. A step above the Act 1 true Demon (whose name is still TBD). Fought with saints and angels present. Encounter design is not done.
+Final boss. A step above the Act 1 true Demon, Vorgath (D-00227). Fought with saints and angels present. Encounter design is not done.
 
 **Visual brief (approved 2026-11-11; see picks above)**
 
@@ -430,6 +431,21 @@ Final boss. A step above the Act 1 true Demon (whose name is still TBD). Fought 
 
 ---
 
+### Vorgath
+
+The Act 1 Demon. An invented name, like Sulthrane. Locked 2026-11-29 (D-00227).
+
+**Story role (canon)**
+Vorgath is the first true Demon the player faces. He serves Sulthrane. He attacks the holy stronghold in the Act 1 finale, the quest "Saint-Caller Calling for Aid," a step up from the opening Fiend, and a big deal for that reason.
+
+**Combat role**
+The Act 1 finale boss. Look and fight identity are still open, and should be distinct from later Demons and from Sulthrane.
+
+**Visual brief**
+Open. Needs a look of his own, distinct from later Demons and from Sulthrane.
+
+---
+
 ## Others to define later
 
 Named or implied roles that do not have briefs yet. Looks, names, and voices here are unset, except where STORY.md already gives a fact.
@@ -438,7 +454,7 @@ Named or implied roles that do not have briefs yet. Looks, names, and voices her
 - **The servant who warns them.** Slips the squad a warning so they inspect the lower keep anyway. Real-world, unnamed, courage only, no other facts.
 - **Dismas's company.** ~~The hunting party~~ **Superseded 2026-11-23 (D-00214):** The quest-taking company that rescues Tristan and becomes his first team. Natives of the other world; they take varied jobs from Eighth Day, some of which may be hunts. For the slice the company is Dismas plus two named companions (a Cynocephalus and a Hoopoe-kin); names and individual briefs are still undefined. ~~A trusted hunter~~ **Superseded 2026-11-23 (D-00214):** A trusted member of the company is mentioned as a possible bearer of the Act 3 "extra cost."
 - **Eighth Day figures.** The Order of the Eighth Day is the native holy order, a spiritual counterpart to the Templars. It has a holy stronghold as a house, posts jobs, and is already opposing Simeon. Aveline (and the others, before they were separated) joined it; Tristan's clan then becomes part of it, or at least takes its missions. An Eighth Day captain is another possible bearer of the Act 3 cost. No grand master, no uniform, and no named brothers or sisters are set. Their look should be designed as a group before individual briefs.
-- **The Act 1 true Demon** (name TBD). Attacks the holy stronghold in the Act 1 finale ("Saint-Caller Calling for Aid"). The first true Demon the player faces, a step up from the opening Fiend, and a big deal for that reason. Needs a name, a look, and a fight identity of its own, distinct from later Demons and from Sulthrane.
+- ~~**The Act 1 true Demon** (name TBD).~~ **Locked 2026-11-29 (D-00227):** **Vorgath.** The name, that he serves Sulthrane, and the Act 1 finale role are locked above. Look and fight identity are still open, and should be distinct from later Demons and from Sulthrane.
 
 Lesser enemy kinds (Imps, Wretches, Blights, Hollows, Gheists, the Fallen, Fiends, and later Demons) are bestiary terms, not characters, and are out of scope here.
 
@@ -453,5 +469,5 @@ These are notes for later story work, not design decisions.
 3. **Opening and the scattered squad** still describes the third squad member's direction as "to be decided," with a suggestion that this person starts on the wrong side. That is superseded by the locked Lucien: a prodigal from the heroes' own side.
 4. **Holy and profane ground** is still marked "leaning," but the locked Act 4 ending depends on it (Tristan's prayer consecrates the last profane ground and the whole map turns holy).
 5. **"None of the good guys die for good"** (locked) sits beside the Act 3 note that a trusted member of Dismas's company or an Eighth Day captain can carry any extra cost of the lost battle. If "good guys" includes those people, the extra cost cannot be a death; if it does not, that should be said plainly.
-6. Still open, and already marked as such in the bible: the **exact period**; Godric's **English or Saxon** origin; ~~**axe or mace**; Lucien's **bow or twin blades**~~ (decided 2026-11-11: mace and bow, D-00206); Lucien's exact standing in the Templar detachment; the **Act 1 Demon's name**; the **verse** Tristan speaks in the final prayer; the **epilogue** whereabouts; and almost all of **Sulthrane's** person and look.
+6. Still open, and already marked as such in the bible: the **exact period**; Godric's **English or Saxon** origin; ~~**axe or mace**; Lucien's **bow or twin blades**~~ (decided 2026-11-11: mace and bow, D-00206); Lucien's exact standing in the Templar detachment; ~~the **Act 1 Demon's name**;~~ **Locked 2026-11-29 (D-00227):** Vorgath; the **verse** Tristan speaks in the final prayer; the **epilogue** whereabouts; and almost all of **Sulthrane's** person and look.
 7. **Simeon's origin** is only implied (already in the other world; not named among those who come from ours). **Eighth Day's** visual language, leadership, and named members are unset, which will matter as soon as Aveline, Dismas, and the stronghold need a shared look.

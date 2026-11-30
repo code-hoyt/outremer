@@ -221,7 +221,7 @@ The report's suggested Chapter 1 shape (one small region with one town, a few wi
 These words name different kinds of enemy, not competing labels for the same creature:
 - **Imps, Wretches, Blights, Hollows (the Hollowed), Gheists, the Fallen:** distinct lesser kinds.
 - **Fiends:** mid-tier. The Act 1 opening encounter is a Fiend plus lesser spawn.
-- **Demons:** stronger and named enemies. The first true Demon is the Act 1 finale at the holy stronghold ("Saint-Caller Calling for Aid"). Facing one is a bigger moment after the opening Fiend.
+- **Demons:** stronger and named enemies. The first true Demon is Vorgath (D-00227), the Act 1 finale at the holy stronghold ("Saint-Caller Calling for Aid"). Facing one is a bigger moment after the opening Fiend.
 - **Sulthrane** is above them.
 Exact stats and which kinds appear when are still to be designed.
 
