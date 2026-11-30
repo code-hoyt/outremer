@@ -56,10 +56,12 @@ console.log(`board drags ignored (card scrollable: ${scrollable}, scrollTop ${to
 
 // --- skirmish: tap → confirm (not a battle); a fast second tap is swallowed; B goes back to the board on that item
 await tap('#m-skirmish-ridge'); assert((await kind()) === 'confirm', 'skirmish tap opens "Begin mission?"');
+// Immediate second press (force: no actionability delay). A slow hit-test wait was landing
+// this tap after confirmDebounceMs on CI, so it was no longer the double tap the test means.
+await page.locator('#confirm-yes').tap({ force: true }); await page.waitForTimeout(40);
+assert((await kind()) === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through)');
 assert((await page.textContent('#ov-title')) === 'BEGIN MISSION?' && (await page.textContent('#ov-text')).includes('Skirmish: The Ridge'), 'confirm names the battle');
 let p = await picker(); assert(p.items[0].startsWith('Yes') && p.items[1] === 'No' && p.index === 0, 'Yes / No, Yes highlighted ' + JSON.stringify(p));
-await page.locator('#confirm-yes').tap(); await page.waitForTimeout(60);
-assert((await kind()) === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through)');
 await settle(); await tap('#btnB'); p = await picker();
 assert(p.kind === 'missions' && p.items[p.index] === 'Skirmish: The Ridge', 'B: back to the board, skirmish still highlighted');
 // pad: ▼ to No, A = back; then ▲ Yes, A = begin

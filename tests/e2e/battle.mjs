@@ -241,11 +241,16 @@ const mapNow = () => page.evaluate(() => [window.__outremer.mapId, window.__outr
   await page.tap('#dpad .lay-menu [data-step="1"]'); await page.waitForTimeout(80);
   p = await pk(); assert(p.index === 2, 'pad ▼▼ moves picker to map 2');
   assert(await page.evaluate(() => document.querySelector('#ov-list [data-pick="2"]').classList.contains('sel')), 'map 2 highlighted');
-  await page.tap('#btnA'); await page.waitForTimeout(100);
+  // force: skip Playwright's actionability wait. On a busy frame that wait alone can
+  // push a "fast" second tap past confirmDebounceMs, so the test would no longer be a double tap.
+  const tapA = () => page.locator('#btnA').tap({ force: true });
+  const debounce = await page.evaluate(() => window.__outremer.CONFIG.controls.confirmDebounceMs);
+  await tapA(); await page.waitForTimeout(40);
   assert((await pk()).kind === 'confirm', 'A on a map opens "Begin mission?"');
-  await page.tap('#btnA'); await page.waitForTimeout(400); // inside the debounce: ignored
+  await tapA(); await page.waitForTimeout(40); // still inside the debounce
   assert((await pk()) && (await pk()).kind === 'confirm', 'a fast second A is swallowed by the debounce');
-  await page.tap('#btnA'); await page.waitForTimeout(400);
+  await page.waitForTimeout(debounce);
+  await tapA(); await page.waitForTimeout(400);
   let m = await mapNow(); assert(m[0] === 'breach' && m[2] === 'The Breach' && !(await pk()), 'A on picker starts The Breach: ' + m);
   assert(await page.evaluate(() => document.getElementById('overlay').classList.contains('hidden')), 'overlay hidden after pick');
   console.log('title picker via pad: ok', m);
