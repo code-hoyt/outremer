@@ -165,7 +165,13 @@ function attachPad(
 ): () => void {
   const offs: (() => void)[] = [];
   const press = (el: HTMLElement, action: InputAction) => {
-    const stop = () => { el.classList.remove('held'); release(action, 'touch'); };
+    // pointerup/cancel must use the same filter as down: a leftover mouse click
+    // after a touch must not release a hold that is still under the finger.
+    const stop = (e: Event) => {
+      if (e instanceof PointerEvent && !acceptPointer(e)) return;
+      el.classList.remove('held');
+      release(action, 'touch');
+    };
     const down = (e: PointerEvent) => {
       if (!acceptPointer(e)) return;
       if ((el.closest('#dpad') as HTMLElement | null)?.classList.contains('off') && el.closest('#dpad')) return;

@@ -241,16 +241,27 @@ const mapNow = () => page.evaluate(() => [window.__outremer.mapId, window.__outr
   await page.tap('#dpad .lay-menu [data-step="1"]'); await page.waitForTimeout(80);
   p = await pk(); assert(p.index === 2, 'pad ▼▼ moves picker to map 2');
   assert(await page.evaluate(() => document.querySelector('#ov-list [data-pick="2"]').classList.contains('sel')), 'map 2 highlighted');
-  // force: skip Playwright's actionability wait. On a busy frame that wait alone can
-  // push a "fast" second tap past confirmDebounceMs, so the test would no longer be a double tap.
-  const tapA = () => page.locator('#btnA').tap({ force: true });
+  // Two A presses in one turn of the page (no Playwright round-trip between them).
+  // A locator.tap() pair can land the second press after confirmDebounceMs on a busy CI runner.
   const debounce = await page.evaluate(() => window.__outremer.CONFIG.controls.confirmDebounceMs);
-  await tapA(); await page.waitForTimeout(40);
-  assert((await pk()).kind === 'confirm', 'A on a map opens "Begin mission?"');
-  await tapA(); await page.waitForTimeout(40); // still inside the debounce
-  assert((await pk()) && (await pk()).kind === 'confirm', 'a fast second A is swallowed by the debounce');
-  await page.waitForTimeout(debounce);
-  await tapA(); await page.waitForTimeout(400);
+  const pair = await page.evaluate(() => {
+    const fireA = (id) => {
+      const el = document.getElementById('btnA');
+      const r = el.getBoundingClientRect();
+      const o = { bubbles: true, pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: id, isPrimary: true };
+      el.dispatchEvent(new PointerEvent('pointerdown', o));
+      el.dispatchEvent(new PointerEvent('pointerup', o));
+    };
+    fireA(1);
+    const opened = window.__outremer.picker && window.__outremer.picker.kind;
+    fireA(2);
+    const after = window.__outremer.picker && window.__outremer.picker.kind;
+    return { opened, after };
+  });
+  assert(pair.opened === 'confirm', 'A on a map opens "Begin mission?": ' + JSON.stringify(pair));
+  assert(pair.after === 'confirm', 'a fast second A is swallowed by the debounce: ' + JSON.stringify(pair));
+  await page.waitForTimeout(debounce + 80);
+  await page.locator('#btnA').tap({ force: true }); await page.waitForTimeout(400);
   let m = await mapNow(); assert(m[0] === 'breach' && m[2] === 'The Breach' && !(await pk()), 'A on picker starts The Breach: ' + m);
   assert(await page.evaluate(() => document.getElementById('overlay').classList.contains('hidden')), 'overlay hidden after pick');
   console.log('title picker via pad: ok', m);

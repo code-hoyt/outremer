@@ -21,7 +21,7 @@ import { createRenderer } from './render/createRenderer';
 import { WebGL2Renderer } from './render/gl2';
 import type { RoleDef } from './config';
 import { createLoop } from './engine/loop';
-import { createInput, type InputHub } from './engine/input';
+import { acceptPointer, createInput, type InputHub } from './engine/input';
 import { createBattleScene } from './battle/scene';
 
 // ---------------------------------------------------------------- UI types (this module only)
@@ -1351,6 +1351,7 @@ function updatePanel() {
 
 // tap a menu item = highlight + A (stylus behavior)
 $('cmd').addEventListener('pointerdown', (e) => {
+  if (!acceptPointer(e)) return;
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-cmd]'); if (!b || b.disabled || !isPlayerTurn()) return;
   e.preventDefault();
   ui.menuIndex = Number(b.dataset.cmd);
