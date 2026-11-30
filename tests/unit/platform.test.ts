@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { mulberry32 } from '../../src/rng';
 import { memoryStore, getStore, readJson, writeJson, setStore } from '../../src/store';
-import { createLoop } from '../../src/engine/loop';
+import { createLoop, fixedSteps } from '../../src/engine/loop';
 import { createState } from '../../src/game';
 
 describe('rng', () => {
@@ -37,6 +37,25 @@ describe('engine loop', () => {
     for (let t = 1; t <= 3; t++) queue.shift()!(t * 16);
     expect(frames).toEqual([16, 32, 48]);
     loop.stop(); expect(loop.running).toBe(false); expect(queue.length).toBe(0);
+  });
+  it('pause skips frames and fixedSteps counts ticks', () => {
+    const queue: ((t: number) => void)[] = [];
+    const frames: number[] = [];
+    const loop = createLoop((now) => frames.push(now), (cb) => queue.push(cb), () => { queue.length = 0; });
+    loop.start();
+    queue.shift()!(16);
+    loop.pause();
+    expect(loop.paused).toBe(true);
+    queue.shift()!(32);
+    expect(frames).toEqual([16]);
+    loop.resume();
+    queue.shift()!(48);
+    expect(frames).toEqual([16, 48]);
+    loop.stop();
+    const steps = fixedSteps(10, 3);
+    expect(steps(0)).toBe(1);
+    expect(steps(25)).toBe(2);
+    expect(steps(26)).toBe(0);
   });
 });
 

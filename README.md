@@ -4,9 +4,9 @@ An isometric tactics prototype in the spirit of *Final Fantasy Tactics A2*, them
 
 **Play:** https://code-hoyt.github.io/outremer/ (phone portrait or desktop)
 
-**Controls (FFTA2-style):** the on-screen ▲▶▼◀ cross moves the cursor along the iso axes (▲ = up-right on the map, then clockwise); A confirms, B cancels or goes back. The pad changes with context: ▲▼ in menus, the cross on the map and for facing at turn end, dimmed otherwise. Each turn: command menu (Move / Action / Wait), then choose a facing. Taps work too: tap once to place the cursor, tap again to confirm. Desktop: arrows/WASD, Z/Enter = A, X/Esc = B.
+**Controls (FFTA2-style):** touch, keyboard, and a standard gamepad all emit the same actions. The on-screen ▲▶▼◀ cross moves the cursor along the iso axes (▲ = up-right on the map, then clockwise); A confirms, B cancels or goes back. The pad changes with context: ▲▼ in menus, the cross on the map and for facing at turn end, dimmed otherwise. Each turn: command menu (Move / Action / Wait), then choose a facing. Taps work too: tap once to place the cursor, tap again to confirm. Drag the field to pan; pinch steps the integer art-scale zoom. Keyboard: arrows/WASD, Z/Enter/Space = A, X/Esc/Backspace = B, Q/E cycle units, I/J/K/L pan, -/= zoom, M opens the command menu from free look. A gamepad uses the d-pad or left stick for the same cross, A/B (or Cross/Circle) to confirm and cancel, LB/RB to cycle units, the right stick to pan, and the triggers to zoom.
 
-- **TypeScript** (strict) with our own engine layer and renderer (D-00241); Vite builds `dist/`, and GitHub Actions deploys it to Pages from `main` after CI passes. The v0.14 hand-drawn Canvas2D UI runs behind the `Renderer` interface until M2 replaces it with our own WebGL2 renderer. Changes: [`CHANGELOG.md`](CHANGELOG.md).
+- **TypeScript** (strict) with our own engine layer and renderer (D-00241); Vite builds `dist/`, and GitHub Actions deploys it to Pages from `main` after CI passes. Battle drawing is our WebGL2 batch (one atlas, one draw call) behind `src/render/Renderer.ts`, with a Canvas2D backend of the same interface when WebGL2 is missing or `?renderer=canvas`. `?debug=fps` shows frame time. Changes: [`CHANGELOG.md`](CHANGELOG.md).
 - All tuning lives in [`src/config.ts`](src/config.ts).
 - **Docs index:** [`docs/README.md`](docs/README.md). Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) (Stages 1–3 done; **now Stage 4**, the vertical slice). Locked rules: [`docs/DESIGN.md`](docs/DESIGN.md). Open design questions: [`docs/TASKS.md`](docs/TASKS.md). The live GitHub Pages build is still the Stage 2 prototype (hero → open mission board → recruits → *The Chapel Ford* finale → Chronicle); the as-built write-up is in [`docs/archive/DESIGN-prototype.md`](docs/archive/DESIGN-prototype.md).
 
@@ -37,9 +37,10 @@ Run locally (Node 22+): `npm ci`, then `npm run dev` and open http://localhost:8
 | `src/ai.ts` | Scoring AI (enemies and the allied stranger in recruit missions), plus Yusuf's intent preview |
 | `src/hero.ts` | Hero rules: 3d6 rolls, pool redistribution, stat → battle formula, save/load, placeholder portraits, iso move preview (node-safe; the sim uses it) |
 | `src/create.ts` | Hero creation wizard UI (Portrait → Class → Stats → Name) |
-| `src/main.ts` | Rendering, touch/mouse input, turn flow, HUD, list screens (title, board, briefs, "Begin mission?" confirm) |
-| `src/engine/` | Engine contracts: frame loop (`loop.ts`, used now), input actions (`input.ts`) and scenes (`scene.ts`) for M2 |
-| `src/render/Renderer.ts` | Renderer contract; the v0.14 canvas UI is the `canvas2d-legacy` backend until our WebGL2 renderer lands in M2 |
+| `src/main.ts` | Battle shell: turn flow, HUD, list screens (title, board, briefs, "Begin mission?"). Drawing and device input go through the renderer and `src/engine/input.ts` |
+| `src/engine/` | Frame loop (pause, fixed step), the one input layer (touch, keyboard, gamepad → the same actions), and the scene contract. The battle is the active scene |
+| `src/render/` | Homemade WebGL2 renderer and the Canvas2D fallback. The battle paints through `Gfx`; neither backend is visible to the rules |
+| `src/battle/scene.ts` | Battle scene: iso camera easing and the pad-arm → grid-direction mapping (`controls.padCross`) |
 | `src/tap.ts` | Tap vs scroll for list screens: acts on release, only if the touch didn't move past `controls.tapSlopPx` or scroll the list |
 | `tools/sim.ts` | Balance sim: `HUMAN=1 HERO=avg COMP=renaud,yusuf npx tsx tools/sim.ts 2000 <map\|mission\|chapel-ford\|all\|missions>` (win rate, ally-fell, Captain fell, companion down, how the ally fights). Campaign knobs: `MISSED=wren` (not in your company), `WINS=2` (difficulty step), `HKMUL=` (enemy HP ×), `BYSQUAD='{…}'`, `STEP='[…]'`, `DEATHS=1`, `SIM_JSON=1` |
 | `tools/sim-parity.ts` | Sim parity gate against `tests/fixtures/sim-baseline-v0.14.2.json` |

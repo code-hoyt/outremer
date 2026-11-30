@@ -55,11 +55,26 @@ const top1 = await O(() => document.querySelector('#overlay .card').scrollTop);
 console.log(`board drags ignored (card scrollable: ${scrollable}, scrollTop ${top0} → ${top1})`);
 
 // --- skirmish: tap → confirm (not a battle); a fast second tap is swallowed; B goes back to the board on that item
-await tap('#m-skirmish-ridge'); assert((await kind()) === 'confirm', 'skirmish tap opens "Begin mission?"');
+// Two presses in one turn of the page. Opening the dialog replaces the row that was hit, and
+// a Playwright round-trip between the two taps can land the second one after confirmDebounceMs.
+const pair = await page.evaluate(() => {
+  const fire = (sel, id) => {
+    const el = document.querySelector(sel);
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: id, isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    el.dispatchEvent(new PointerEvent('pointerup', o));
+  };
+  fire('#m-skirmish-ridge', 1);
+  const opened = window.__outremer.picker && window.__outremer.picker.kind;
+  fire('#confirm-yes', 2);
+  const after = window.__outremer.picker && window.__outremer.picker.kind;
+  return { opened, after, age: window.__outremer.picker && window.__outremer.picker.age };
+});
+assert(pair.opened === 'confirm', 'skirmish tap opens "Begin mission?": ' + JSON.stringify(pair));
+assert(pair.after === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through): ' + JSON.stringify(pair));
 assert((await page.textContent('#ov-title')) === 'BEGIN MISSION?' && (await page.textContent('#ov-text')).includes('Skirmish: The Ridge'), 'confirm names the battle');
 let p = await picker(); assert(p.items[0].startsWith('Yes') && p.items[1] === 'No' && p.index === 0, 'Yes / No, Yes highlighted ' + JSON.stringify(p));
-await page.locator('#confirm-yes').tap(); await page.waitForTimeout(60);
-assert((await kind()) === 'confirm', 'a tap inside the debounce does nothing (double tap can\'t pass through)');
 await settle(); await tap('#btnB'); p = await picker();
 assert(p.kind === 'missions' && p.items[p.index] === 'Skirmish: The Ridge', 'B: back to the board, skirmish still highlighted');
 // pad: ▼ to No, A = back; then ▲ Yes, A = begin

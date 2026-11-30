@@ -2,6 +2,26 @@
 
 Versions follow `CONFIG.version` in [`src/config.ts`](src/config.ts) and `package.json`. Earlier versions (v0.1–v0.14.2) are described in the git history and in [docs/archive/DESIGN-prototype.md](docs/archive/DESIGN-prototype.md).
 
+## v0.16.0 · 2026-11-30 · WebGL2 renderer and one input layer (slice M2)
+
+The battles play the same. What draws them, and what steers them, is new. No balance numbers changed.
+
+**Renderer.** Our own WebGL2 batch replaces the hand-drawn canvas: one texture atlas (sprites, text, and a white texel for solid fills), one draw call, painter's order from the iso sort. Tiles keep their height and depth. DPR is capped at 3 and the canvas resizes with the stage. If WebGL2 cannot be created, or the context is lost and does not come back within `render.contextRestoreMs`, the same `Renderer` interface is filled by a Canvas2D backend. `?renderer=canvas` selects that backend directly. `?debug=fps` prints frames per second and average frame time. Integer art scale is unchanged; pinch, the triggers, and -/= step it by whole device pixels (`view.zoomMinScale` … `zoomMaxScale`).
+
+**Input.** `src/engine/input.ts` is the only battle input path. Touch (the on-screen pad, taps, drag-to-pan, pinch), the keyboard, and a standard gamepad all emit the same actions. Pad arms still go through `controls.padCross`, so the iso cursor cannot disagree between devices. The battle runs as a scene (`src/battle/scene.ts`) on the existing scene contract: camera easing, actions, and taps.
+
+**Phone-viewport profile** (390×844, DPR 3, SwiftShader — this machine has no physical GPU; details in [docs/research/2026-11-30-m2-renderer-profile.md](docs/research/2026-11-30-m2-renderer-profile.md)):
+
+| | fps | avg frame |
+|---|---:|---:|
+| No extra CPU throttle | 60.4 | 16.6 ms |
+| CPU 4× (Chrome's mid-tier slowdown, on SwiftShader) | 43.2 | 23.4 ms |
+| CPU 6× (low-end slowdown, on SwiftShader) | 31.2 | 32.2 ms |
+
+60 fps holds on the phone viewport. The 4× number is a floor: Chrome has no GPU-throttle CDP here, and SwiftShader plus a CPU slowdown is harsher than a mid-range phone GPU drawing ~1,900 triangles once. The Canvas2D fallback is the weak-GPU path.
+
+**Tests.** Golden logs and sim parity are untouched. Playwright still runs at 390×844, DPR 3, touch, and now also plays a whole Ridge battle with only touch, only the keyboard, and only a simulated gamepad, and checks the canvas backend, the fps readout, and WebGL context loss/restore.
+
 ## v0.15.0 · 2026-11-30 · TypeScript foundation (slice M1)
 
 The game plays the same as v0.14.2. Everything under it changed.

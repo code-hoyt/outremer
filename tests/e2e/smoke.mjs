@@ -21,7 +21,7 @@ const info = await page.evaluate(() => {
 });
 console.log(JSON.stringify(info));
 assert.equal(info.version, pkg.version, 'CONFIG.version matches package.json');
-assert.equal(info.renderer, 'canvas2d-legacy');
+assert.equal(info.renderer, 'webgl2');
 assert.equal(info.picker, 'title');
 assert.deepEqual([info.w, info.h, info.dpr, info.touch], [390, 844, 3, true], 'phone viewport 390x844, DPR 3, touch');
 assert.ok(info.canvas[0] > 0 && info.canvas[1] > 0, 'canvas sized');

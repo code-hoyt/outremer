@@ -7,6 +7,7 @@ const base = BASE;
 const browser = await chromium.launch();
 const ctx = await browser.newContext(PHONE);
 const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -51,7 +52,11 @@ for (const map of ['ridge', 'breach']) {
   // hold-to-repeat: hold ▲ ~900ms from the bottom edge → several tiles
   await settle(); p = await O(([x, y]) => window.__outremer.tileClient(x, y), [mid.x, (await O(() => window.__outremer.state.h)) - 1]); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(150);
   const h0 = (await st()).cursor, ub = await page.locator('#dpad .lay-map [data-arm="up"]').boundingBox();
-  await page.mouse.move(ub.x + ub.width / 2, ub.y + ub.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
+  // Hold with a touch, not the mouse: after a tap, leftover mouse events are ignored for a short window.
+  const hx = ub.x + ub.width / 2, hy = ub.y + ub.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: hx, y: hy }] });
+  await page.waitForTimeout(900);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const h1 = (await st()).cursor; assert(h0.y - h1.y >= 3 && h1.x === h0.x, `hold ▲ repeats: ${h0.y} → ${h1.y}`);
   if (map === 'ridge') { await page.locator('#dpad .lay-map [data-arm="right"]').tap(); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/outremer-pad-cross-map.png` }); }
   // back to unit, Wait → facing step

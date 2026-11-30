@@ -29,7 +29,7 @@ export interface TraitDef { name: string; pro: string; con: string; defAdjTempla
 export interface Personality { danger: number; approach: number; stance?: number; rally?: number }
 
 export const CONFIG = {
-  version: '0.15.0',
+  version: '0.16.0',
 
   // ---------------------------------------------------------------- maps
   // Map layouts/heights/terrain/deployment live in src/maps.ts. Pick with ?map=<id|number>
@@ -385,6 +385,39 @@ export const CONFIG = {
     padDimOpacity: 0.35,    // opacity of the pad (and A/B) when there is no input to give
     tapConfirmsSecondTap: true, // tap a tile once = move cursor there; tap it again = A
     keyboard: true,         // desktop: arrows/WASD move cursor, Z/Enter/Space = A, X/Esc/Backspace = B
+    // Every binding below is an InputAction (src/engine/input.ts). Directions are pad arms;
+    // the battle scene turns them into grid steps with padCross.
+    keys: {
+      up: ['ArrowUp', 'KeyW'],
+      right: ['ArrowRight', 'KeyD'],
+      down: ['ArrowDown', 'KeyS'],
+      left: ['ArrowLeft', 'KeyA'],
+      confirm: ['KeyZ', 'Enter', 'Space'],
+      back: ['KeyX', 'Escape', 'Backspace'],
+      menu: ['KeyM'],             // free look → command menu
+      nextUnit: ['KeyE', 'PageDown'],
+      prevUnit: ['KeyQ', 'PageUp'],
+      cameraUp: ['KeyI'],
+      cameraDown: ['KeyK'],
+      cameraLeft: ['KeyJ'],
+      cameraRight: ['KeyL'],
+      zoomIn: ['Equal', 'NumpadAdd'],
+      zoomOut: ['Minus', 'NumpadSubtract'],
+    },
+    // Standard Gamepad mapping (https://w3c.github.io/gamepad/#remapping). D-pad is buttons
+    // 12–15 and the left stick; both become the same pad arms as the keyboard.
+    gamepad: {
+      deadzone: 0.38,
+      buttons: {
+        confirm: 0,   // A / Cross
+        back: 1,      // B / Circle
+        menu: 9,      // Start
+        prevUnit: 4,  // LB
+        nextUnit: 5,  // RB
+        zoomOut: 6,   // LT
+        zoomIn: 7,    // RT
+      },
+    },
   },
 
   turn: {
@@ -559,6 +592,20 @@ export const CONFIG = {
     bobAmplitudePx: 2,
     bobSpeed: 0.005,
     cursorPulseSpeed: 0.008,
+    // Integer art-scale steps on top of the fit / phone scale (CONFIG.art). Never fractional.
+    zoomMinScale: 1,
+    zoomMaxScale: 6,
+    pinchStep: 0.22,             // finger-distance change that steps the integer zoom once
+    cameraKeyPanPx: 32,          // one camera-key press, CSS px
+    cameraStickPxPerSec: 280,    // right stick pan speed, CSS px / second
+  },
+
+  // ---------------------------------------------------------------- renderer (M2)
+  render: {
+    maxDpr: 3,                   // cap device pixels; phones at DPR 3 stay sharp without 4× fill
+    contextRestoreMs: 1500,      // WebGL loss: wait this long, then swap to the Canvas2D backend
+    atlasSize: 2048,             // starting atlas; it doubles up to the GPU's max if text needs room
+    fpsSampleMs: 250,            // ?debug=fps rolling window
   },
 
   palette: {
