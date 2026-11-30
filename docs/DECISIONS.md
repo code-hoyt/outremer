@@ -375,7 +375,7 @@ Entry format:
 - Date: 2026-11-11
 - Status: Active
 - Replaces: none
-- Decision: Most classes unlock by mastering abilities from gear in prerequisite classes; special classes unlock through quests. Unlocking most classes by mastering abilities from equipped gear is superseded by D-00230; how most classes unlock is now open. Special classes unlocking through quests still stands.
+- Decision: Most classes unlock by mastering abilities from gear in prerequisite classes; special classes unlock through quests. Unlocking most classes by mastering abilities from equipped gear is superseded by D-00230. How most classes unlock is locked in D-00238: by learning a set number of skills in related class trees (FFTA-style); how many skills stays open. Special classes unlocking through quests still stands.
 - Why: Not recorded
 - Source: [DESIGN.md → Classes and races — open questions (2026-11-11)](DESIGN.md#classes-and-races--open-questions-2026-11-11)
 
@@ -439,7 +439,7 @@ Entry format:
 - Date: 2026-11-18
 - Status: Active
 - Replaces: none
-- Decision: One secondary set from any class the unit has learned at least one ability in; signatures can be borrowed.
+- Decision: One secondary set from any class the unit has learned at least one ability in; signatures can be borrowed. "Learned" means bought in that class's AP skill tree (D-00235, D-00238). The one-borrowed-set rule still stands.
 - Why: Not recorded
 - Source: [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18)
 
@@ -479,7 +479,7 @@ Entry format:
 - Date: 2026-11-18
 - Status: Active
 - Replaces: none
-- Decision: Only units that fought earn AP; target roughly 3–5 battles to master an ability. Units earning AP from battles still stands, and that AP is the spend currency for per-unit skill trees (D-00230). The rough 3–5 battles-to-master target is open, along with tree shape and AP numbers.
+- Decision: Only units that fought earn AP; target roughly 3–5 battles to master an ability. Units earning AP from battles still stands, and that AP is the spend currency for per-unit skill trees (D-00230). AP earned in a battle goes to the class the unit fought as (D-00237). The rough 3–5 battles-to-master target is open, along with AP costs per skill.
 - Why: Not recorded
 - Source: [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18)
 
@@ -583,7 +583,7 @@ Entry format:
 - Date: 2026-11-30
 - Status: Active
 - Replaces: D-00042, D-00154, D-00158, D-00159
-- Decision: Skills move to per-unit skill trees. Units earn Ability Points (AP) from battles and spend them in that unit's tree as they see fit, so no battle feels wasted from wrong gear. This supersedes the locked rule that shops sell teaching gear and that skills (including signatures) are learned from gear (D-00042, D-00154, D-00158, D-00159). It also supersedes unlocking most classes by mastering abilities from equipped gear (D-00102); how most classes unlock is now open. Special classes unlocking through quests still stand. Only units that fought earn AP still stands (D-00160). Tree shape and AP numbers stay open. Rare later-game teaching gear is covered in D-00231.
+- Decision: Skills move to per-unit skill trees. Units earn Ability Points (AP) from battles and spend them in that unit's tree as they see fit, so no battle feels wasted from wrong gear. This supersedes the locked rule that shops sell teaching gear and that skills (including signatures) are learned from gear (D-00042, D-00154, D-00158, D-00159). It also supersedes unlocking most classes by mastering abilities from equipped gear (D-00102). Tree shape is locked in D-00235 and D-00236 (one tree per class per unit; a small branching tree with no lockouts). AP from battle goes to the class the unit fought as (D-00237). How most classes unlock is locked in D-00238. Special classes unlocking through quests still stand. Only units that fought earn AP still stands (D-00160). AP costs per skill, the exact skills per class, and how many skills unlock a class stay open. Rare later-game teaching gear is covered in D-00231.
 - Why: Cletus wanted units to spend AP in their own tree, so a battle is never wasted because the wrong gear was equipped.
 - Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
 
@@ -602,6 +602,46 @@ Entry format:
 - Decision: Gear stays simple. There are no Deep Rock-style tuning rows or weapon customization. Players churn through gear tiers like FFTA2. Customization lives in the AP skill trees (D-00230). The unlock-tree report's recommended visible tiers on shop teaching gear are not adopted.
 - Why: Players will run through a lot of gear, as in FFTA2. Customization on soon-replaced gear is at best worthless and at worst a menu annoyance.
 - Source: Cletus in chat, 2026-11-30; [research/2026-11-30-unlock-trees.md](research/2026-11-30-unlock-trees.md), [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18)
+
+### D-00235 · One skill tree per class per unit
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Each unit has one AP skill tree per class, so class skills stay visibly separate when the unit changes class or picks a secondary ability set. This refines the per-unit trees of D-00230; tree branching is locked in D-00236.
+- Why: Cletus wanted class skills to stay visibly separate when changing class or picking a secondary ability set.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
+
+### D-00236 · Class trees are small branching trees with no lockouts
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Each class tree (D-00235) is a small branching tree with prerequisites: roughly 8–10 skills in 2–3 paths. Every skill in the tree is eventually learnable; there are no lockouts. This locks the tree shape left open in D-00230. The exact skills per class, and AP costs per skill, stay open.
+- Why: Cletus wanted a small, readable branching tree, with no skill permanently locked out.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
+
+### D-00237 · AP from battle goes to the class fought as
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: AP earned in a battle goes to the class the unit fought as, like FFT's Job Points. This refines D-00230 and sits with D-00160: only units that fought earn AP, and that AP is credited to the class they were in for that fight. The unit then spends that class's AP in that class's tree (D-00235). AP costs per skill stay open.
+- Why: Cletus wanted AP to accrue like FFT's JP, to the class you actually fought as, while still only paying AP to units that fought (D-00160).
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
+
+### D-00238 · Classes unlock by learning skills in related trees
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Most classes unlock by learning a set number of skills in related class trees, FFTA-style. Special classes still unlock through quests. This resolves the open part of D-00102 left by D-00230; the gear-mastery path remains superseded, and special classes through quests still stand. How many skills unlock a class stays open. For the borrowed secondary set (D-00155), "learned" means bought in that class's AP tree.
+- Why: Cletus wanted FFTA-style class unlocks from progress in related trees, now that skills are bought in trees rather than mastered from gear.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Classes and races — open questions (2026-11-11)](DESIGN.md#classes-and-races--open-questions-2026-11-11), [DESIGN.md → Unit kit template (locked 2026-11-18)](DESIGN.md#unit-kit-template-locked-2026-11-18), [TASKS.md → Next](TASKS.md#next)
+
+### D-00239 · Class Master look is a black-and-gold palette swap
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Mastering a whole class tree unlocks a permanent Class Master look for that unit in that class. For now this is a palette swap only, and every Class Master uses black and gold. There is no other mastery bonus for now. Class Master palettes will be needed when class sprites exist (see the note for Guilhem in DESIGN.md).
+- Why: Cletus wanted a fun aesthetic bonus that stays simple: a permanently upgraded look for that unit in that class, as a black-and-gold palette swap.
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Art scale (LOCKED 2026-11-11)](DESIGN.md#art-scale-locked-2026-11-11)
 
 ## Classes
 
@@ -1521,7 +1561,7 @@ Entry format:
 - Date: 2026-11-29
 - Status: Active
 - Replaces: none
-- Decision: Chapter 1's 6 side missions (D-00197, D-00219) are Wolves on the Mill Road (town; a basic beast fight), first on the board; Tusks in the Barley (D-00225), a marked-beast hunt (Cyanwolf / Wanted!-style; target locked in D-00223: a huge wild boar, a mundane beast; posted by a farming village, D-00224, replacing The Salt Merchant's Escort), unlocking after the first story battle; Tithe Thieves (abbey; a straight fight with no flee-off-the-map-edge rule), also unlocking after the first story battle; The Castellan's Toll (castellan; fight a rival company at a ford) and Lost Sheep (shepherd; reach points on the map), both unlocking once the missing-patrol quest opens; and What the Thieves Left Behind, the one follow-up to Tithe Thieves (D-00219), a sealed letter leading to the bandits' camp, unlocking when Tithe Thieves is cleared. Escorts, dispatch quests, and expiring writs start in Chapter 2. This locks the specific missions, the follow-up, and the unlock points left open in D-00218 and D-00219; the count, unlock pacing, everyday flavor, single follow-up, and no-time-sensitive rule (D-00220) still stand. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit and further Chapter 1 quest-set details are locked in D-00234; battle and writ rewards are coin and AP (D-00229). The Tempered Sword is locked in D-00232.
+- Decision: Chapter 1's 6 side missions (D-00197, D-00219) are Wolves on the Mill Road (town; a basic beast fight), first on the board; Tusks in the Barley (D-00225), a marked-beast hunt (Cyanwolf / Wanted!-style; target locked in D-00223: a huge wild boar, a mundane beast; posted by a farming village, D-00224, replacing The Salt Merchant's Escort), ~~unlocking after the first story battle;~~ **Superseded 2026-11-30 (D-00240):** unlocking once Wolves on the Mill Road is cleared; Tithe Thieves (abbey; a straight fight with no flee-off-the-map-edge rule), ~~also unlocking after the first story battle;~~ **Superseded 2026-11-30 (D-00240):** also unlocking once Wolves on the Mill Road is cleared; The Castellan's Toll (castellan; fight a rival company at a ford) and Lost Sheep (shepherd; reach points on the map), both unlocking once the missing-patrol quest opens; and What the Thieves Left Behind, the one follow-up to Tithe Thieves (D-00219), a sealed letter leading to the bandits' camp, unlocking when Tithe Thieves is cleared. Escorts, dispatch quests, and expiring writs start in Chapter 2. This locks the specific missions, the follow-up, and the unlock points left open in D-00218 and D-00219; the count, unlock pacing, everyday flavor, single follow-up, and no-time-sensitive rule (D-00220) still stand. The hunt's target beast is locked in D-00223. The hunt is posted by a farming village (D-00224) and is named Tusks in the Barley (D-00225). The writ's client is "A Frustrated Farmer" (D-00226). The boar's kit and further Chapter 1 quest-set details are locked in D-00234; battle and writ rewards are coin and AP (D-00229). The Tempered Sword is locked in D-00232. The second-wave unlock is locked in D-00240: Tusks in the Barley and Tithe Thieves unlock after Wolves on the Mill Road is cleared, not after the first story battle.
 - Why: Cletus locked the Chapter 1 set with both swaps from the FFTA/FFTA2 quest catalog research: replace the escort with a marked-beast hunt, and drop the flee-the-edge rule from Tithe Thieves. Escorts, dispatch quests, and expiring writs are held for Chapter 2, because the opening games do not teach those lessons in the first hours.
 - Source: Cletus in chat, 2026-11-29; [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [SLICE-PLAN.md → Big unknowns](SLICE-PLAN.md#big-unknowns), [TASKS.md → Next](TASKS.md#next), [research/2026-11-24-ffta-quest-catalog.md](research/2026-11-24-ffta-quest-catalog.md)
 
@@ -1573,6 +1613,15 @@ Entry format:
 - Decision: Cletus approved the Chapter 1 quest-set picks in [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md). The 2-node quest (D-00211, D-00213) is named The Missing Patrol. The forgotten chapel (D-00212) is named The Chapel in the Brambles. The covenant fragment (D-00216) is a broken stone tablet with a short reading chalked beside it: "We, the Ifriti, keep the first covenant with the same God, in the old form, at the living waters." It reveals only that the Ifriti exist and keep an older covenant with the same God; it does not hint at an earlier crossing, name later figures, spell out covenant terms, or lock the eighth-day founding. The Tempered Sword is locked in D-00232. Side-mission clients are A Worried Miller (Wolves on the Mill Road), An Abbey Steward (Tithe Thieves and What the Thieves Left Behind), The Castellan (The Castellan's Toll), and A Shepherd (Lost Sheep), plus A Frustrated Farmer already locked (D-00226). Maps and objectives follow the approved draft: a dirt mill road at the treeline; torn-up barley fields at a village edge; an abbey tithe barn and yard; a river ford on a toll road; a hillside pasture; a hidden camp in the woods. Chapter 1 battle and writ rewards are coin and AP (D-00229); the chapel also awards the Tempered Sword. The boar (D-00223) has high HP, a tusk charge with knockback, and a frenzy when wounded; no adds; exact numbers stay open. Vorgath (D-00227) is an iron-and-ash war captain with a siege spear; his fight is a slam attack and one spawn wave; exact stats stay open, and he remains distinct from Sulthrane and later Demons.
 - Why: Cletus reviewed the draft set and approved these picks, and reworked ordinary writ rewards to coin and AP once the materials economy was scratched.
 - Source: Cletus in chat, 2026-11-30; [drafts/ch1-quest-set.md](drafts/ch1-quest-set.md), [STORY.md → Chapter 1 scope (locked 2026-11-23)](STORY.md#chapter-1-scope-locked-2026-11-23), [CHARACTERS.md → Vorgath](CHARACTERS.md#vorgath), [QUEST-GUIDE.md](QUEST-GUIDE.md), [TASKS.md → Next](TASKS.md#next)
+
+
+### D-00240 · Tusks and Tithe Thieves unlock after Wolves is cleared
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: Tusks in the Barley and Tithe Thieves unlock after Wolves on the Mill Road is cleared, not after the first story battle. This changes only the second-wave unlock of D-00222; the six missions, the other unlock waves (Wolves first on the board; The Castellan's Toll and Lost Sheep when The Missing Patrol opens; What the Thieves Left Behind when Tithe Thieves is cleared), and the no-time-sensitive rule still stand.
+- Why: Cletus wanted the second wave to open after Wolves on the Mill Road is cleared. "After the first story battle" was ambiguous once the board opened with a single writ, because the Fiend rescue fight happens before the board opens.
+- Source: Cletus in chat, 2026-11-30; [QUEST-GUIDE.md](QUEST-GUIDE.md), [DESIGN.md → World map (locked 2026-11-23)](DESIGN.md#world-map-locked-2026-11-23), [src/quests.js](../src/quests.js), [TASKS.md → Next](TASKS.md#next)
 
 ## Recruiting
 

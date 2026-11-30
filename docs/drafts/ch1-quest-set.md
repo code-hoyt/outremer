@@ -29,8 +29,8 @@ Reveals only that the Ifriti exist and keep an older covenant with the same God.
 Unlock waves stay as locked (D-00222). Every Chapter 1 battle and writ pays coin and AP (D-00229). No ordinary loot gear.
 
 1. **Wolves on the Mill Road** (first on the board). Defeat the wolves. Map: a dirt mill road at the treeline. Client: A Worried Miller.
-2. **Tusks in the Barley** (after the first story battle). Defeat the marked boar (not the whole field of pests). Map: torn-up barley fields at a village edge. Client: A Frustrated Farmer (D-00226).
-3. **Tithe Thieves** (after the first story battle). Defeat the thieves. Map: an abbey tithe barn and yard. Client: An Abbey Steward.
+2. **Tusks in the Barley** (~~after the first story battle~~ **Superseded 2026-11-30 (D-00240):** after Wolves on the Mill Road is cleared). Defeat the marked boar (not the whole field of pests). Map: torn-up barley fields at a village edge. Client: A Frustrated Farmer (D-00226).
+3. **Tithe Thieves** (~~after the first story battle~~ **Superseded 2026-11-30 (D-00240):** after Wolves on the Mill Road is cleared). Defeat the thieves. Map: an abbey tithe barn and yard. Client: An Abbey Steward.
 4. **The Castellan's Toll** (when The Missing Patrol opens). Defeat the rival company. Map: a river ford on a toll road. Client: The Castellan.
 5. **Lost Sheep** (when The Missing Patrol opens). Reach the marked points (the scattered sheep); foes are a nuisance, not the goal. Map: a hillside pasture with a few rocky rises. Client: A Shepherd.
 6. **What the Thieves Left Behind** (follow-up; unlocks when Tithe Thieves is cleared). Defeat the bandits at their camp, reached from the sealed letter. Map: a hidden camp in the woods. Client: none new; still an Abbey Steward job.

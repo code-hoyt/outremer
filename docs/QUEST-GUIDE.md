@@ -31,7 +31,7 @@ Use a plain descriptor when a proper noun could confuse players. Cletus locked *
 
 Post jobs on the Eighth Day writ-board (D-00215) and unlock a few at a time, the way FFTA2's opening area (Targ Wood) works (D-00218). The board opens with a single job and fills up as the story advances; do not dump a chapter's full list on day one.
 
-Chapter 1's waves are already locked (D-00222): one opening writ; two after the first story battle; two when the missing-patrol quest opens; the one follow-up when its parent job is cleared, even if that is before the patrol wave.
+Chapter 1's waves are already locked (D-00222, D-00240): one opening writ (Wolves on the Mill Road); two after Wolves is cleared (Tusks in the Barley and Tithe Thieves); two when the missing-patrol quest opens; the one follow-up when its parent job is cleared, even if that is before the patrol wave.
 
 Story and key chain links stay unmissable. In Chapter 1, every side writ is unmissable, including the follow-up.
 
@@ -41,7 +41,7 @@ Winning a battle rewards coin and AP, at least for now (D-00229). There is no bi
 
 Unique authored items can still be quest rewards when they fit the quest. The Chapter 1 example is the chapel Tempered Sword: one tier above starting gear, no trade-off, teaches nothing (D-00217, D-00232). These are rare and intentional, not a regular payout. Skill-teaching gear is not a Chapter 1 reward (D-00231).
 
-Shops sell simple gear tiers that players churn through, FFTA2-style, with no weapon-customization rows (D-00233). Skills are learned by spending AP in a per-unit tree (D-00230); tree shape and AP amounts stay open. Exact coin and AP numbers belong in `src/config.js` later; drafts may use relative language ("a modest purse").
+Shops sell simple gear tiers that players churn through, FFTA2-style, with no weapon-customization rows (D-00233). Skills are learned by spending AP in a per-unit, per-class tree (D-00230, D-00235, D-00236); AP from battle goes to the class fought as (D-00237). Tree shape is locked; AP costs per skill stay open. Exact coin and AP numbers belong in `src/config.js` later; drafts may use relative language ("a modest purse").
 
 ## Lore limits
 
