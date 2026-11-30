@@ -7,6 +7,7 @@ Living list of open **design decisions**. Every locked decision is in [DECISIONS
 - New ideas go to the **Parking lot**, not into Now, so they don't pull us sideways.
 - This file is updated with every design commit.
 - Quest sets are drafted from [QUEST-GUIDE.md](QUEST-GUIDE.md) and reviewed by Cletus before they are built or logged as decisions (D-00228).
+- Approved quests live in [`src/quests.js`](../src/quests.js), the source of truth for the Quest Index. Drafts move into that file after approval; see [QUEST-GUIDE.md](QUEST-GUIDE.md).
 - Build work (slice milestones, engine, deploys) lives on the GitHub board, not here. Each build issue is a [SLICE-PLAN.md](SLICE-PLAN.md) milestone. The Stage 4 plan is in [ROADMAP.md](ROADMAP.md).
 
 ## Now

@@ -52,3 +52,18 @@ Chapter 1's only mythology hook is the chapel's fragment of the Ifriti's older c
 Never spend reveals. The chapel fragment must not hint at an earlier crossing (that would spend "others crossed before Tristan" too early). It also must not lock covenant terms, the Order's eighth-day founding event, or later names (Vaskar, Simeon, Guérin, Sulthrane). Its job is this world's own deep history, and to give the Ifriti weight before the player meets one.
 
 Writ and board in-world names stay open until locked (D-00215).
+
+## Quest index (source of truth)
+
+The quest catalog is [`src/quests.js`](../src/quests.js). That file is the source of truth for approved and drafted quests. The searchable Quest Index Page is generated from it, and is a view of the file, not a second list. The live prototype still reads [`src/missions.js`](../src/missions.js) and does not import this catalog yet.
+
+### How to add a quest
+
+1. Draft the chapter's full set in `docs/drafts/`, following this guide (D-00228).
+2. Wait for Cletus to review and approve the set. Do not add unapproved picks to the catalog, and do not treat a draft file as canon.
+3. After approval, add one entry per quest to `src/quests.js`. Use `status: "approved"`. Include `id`, `name`, `chapter`, `type`, `client`, `objective`, `unlock`, `rewards`, `status`, `decisions`, and `notes`. Add `map` or `follows` when they are known.
+4. Leave exact coin and AP amounts as `"TBD"` until they are set in `src/config.js`. Do not invent numbers. Unique authored items (like the Tempered Sword) go in `rewards.items`.
+5. Batch-log the approved picks in [DECISIONS.md](DECISIONS.md) in the same pass as other locked answers for that set.
+6. Refresh the Quest Index Page from the updated file.
+
+When a quest is implemented in the game, set `status: "built"`. Import from this module rather than forking a second list.
