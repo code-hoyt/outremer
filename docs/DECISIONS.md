@@ -145,6 +145,15 @@ Entry format:
 - Why: After the engine and language review, Cletus chose TypeScript with the fully homemade renderer ("Steam, and even the Steam Deck, are what I truly fancy. But C++ does sound pretty sick... But for now, I will choose TypeScript with the fully homemade renderer"); rewrite cost was explicitly not a concern, and Electron avoids Tauri's WebKitGTK performance on the Steam Deck.
 - Source: Cletus in chat, 2026-11-30; [research/2026-11-30-engine-language-review.md](research/2026-11-30-engine-language-review.md) ([Page](https://cursor.com/canvas/store-77423492-0240-4ade-b23c-c31d2a9643f0/b3735269-ff84-4d99-ac5a-c64dc27ceda5)), [GAME-BRIEF.md](GAME-BRIEF.md), [SLICE-PLAN.md → M1, M2, big unknown 4](SLICE-PLAN.md#big-unknowns)
 
+
+### D-00242 · No automatic Canvas2D fallback; show a WebGL error instead
+- Date: 2026-11-30
+- Status: Active
+- Replaces: none
+- Decision: The WebGL2 renderer does not fall back to Canvas2D on its own. If WebGL2 is unavailable or fails (init failure, shader or program link failure, or a context loss that does not restore), the game shows a clear on-screen error with the reason and, when known, the GPU or renderer string, and logs the same to the console. Canvas2D stays available only when the URL asks for it with `?renderer=canvas`. A temporary context loss may still restore in place; the error is shown only if restore fails.
+- Why: Cletus asked not to hide a broken renderer: "If the new one breaks, I want to know it."
+- Source: Cletus in chat, 2026-11-30; [DESIGN.md → Art / platform / tech](DESIGN.md#design-pillars-from-cletus), [CHANGELOG.md → v0.16.1](../CHANGELOG.md)
+
 ### D-00031 · Cletus solo; publishers after the slice
 - Date: 2026-11-02
 - Status: Active

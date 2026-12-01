@@ -24,7 +24,7 @@ On the phone-sized viewport with SwiftShader and no extra CPU throttle, the rend
 | CPU 4× | 58.4 | 17.1 | 16.7 | 16.8 |
 | CPU 6× | 45.6 | 22.1 | 16.7 | 33.4 |
 
-Canvas2D drops less under CPU throttle here, because this machine's 2D canvas path is lighter than SwiftShader's GL path. That is a property of the VM, not of a phone GPU. The Canvas2D backend (`?renderer=canvas`, and the automatic fallback when WebGL2 is missing or the context does not restore) is the mitigation from D-00241 for a GPU that cannot run the batch.
+Canvas2D drops less under CPU throttle here, because this machine's 2D canvas path is lighter than SwiftShader's GL path. That is a property of the VM, not of a phone GPU. The Canvas2D backend (`?renderer=canvas`, and the automatic fallback when WebGL2 is missing or the context does not restore) is the mitigation from D-00241 for a GPU that cannot run the batch. **Superseded 2026-11-30 (D-00242 / v0.16.1):** automatic fallback was removed; Canvas2D is opt-in only, and a WebGL failure shows an error instead. The numbers in this profile are unchanged.
 
 ## What this means for the 60 fps bar
 

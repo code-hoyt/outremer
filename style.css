@@ -31,6 +31,25 @@ html, body {
   font: 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: #fff; background: rgba(0, 0, 0, .6); padding: 3px 6px; border-radius: 4px;
 }
+#app.renderer-failed #cv { visibility: hidden; }
+#renderer-error {
+  position: absolute; inset: 0; z-index: 20; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 18px; background: rgba(14, 12, 20, .96); color: #efe7d4;
+  -webkit-user-select: text; user-select: text;
+}
+#renderer-error .box { width: 100%; max-width: 340px; }
+#renderer-error h1 {
+  margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: 1px;
+  color: #ffd85a; font-weight: normal;
+}
+#renderer-error p { margin: 0 0 10px; font-size: 16px; line-height: 1.45; word-break: break-word; }
+#renderer-error .details, #renderer-error .gpu { font-size: 14px; color: #c9bea6; }
+#renderer-error .hint { margin-top: 18px; color: #efe7d4; }
+#renderer-error code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px; color: #ffd85a; word-break: break-all;
+}
 #banner {
   position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none;
   font-size: 22px; letter-spacing: 2px; padding: 10px; background: rgba(0,0,0,.55);

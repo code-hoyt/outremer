@@ -29,7 +29,7 @@ export interface TraitDef { name: string; pro: string; con: string; defAdjTempla
 export interface Personality { danger: number; approach: number; stance?: number; rally?: number }
 
 export const CONFIG = {
-  version: '0.16.0',
+  version: '0.16.1',
 
   // ---------------------------------------------------------------- maps
   // Map layouts/heights/terrain/deployment live in src/maps.ts. Pick with ?map=<id|number>
@@ -603,7 +603,7 @@ export const CONFIG = {
   // ---------------------------------------------------------------- renderer (M2)
   render: {
     maxDpr: 3,                   // cap device pixels; phones at DPR 3 stay sharp without 4× fill
-    contextRestoreMs: 1500,      // WebGL loss: wait this long, then swap to the Canvas2D backend
+    contextRestoreMs: 1500,      // WebGL loss: wait this long, then show the error if it has not come back
     atlasSize: 2048,             // starting atlas; it doubles up to the GPU's max if text needs room
     fpsSampleMs: 250,            // ?debug=fps rolling window
   },

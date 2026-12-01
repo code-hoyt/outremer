@@ -1,7 +1,8 @@
 // Renderer contract. Outremer draws with its own renderer (D-00241): a homemade WebGL2 batch
-// (src/render/gl2.ts) and a Canvas2D fallback (src/render/canvas2d.ts) behind the same surface.
-// Nothing outside src/render/ talks to a canvas context. The battle scene paints through Gfx
-// (src/render/gfx.ts) in back-to-front iso order; both backends turn that into pixels.
+// (src/render/gl2.ts) and an opt-in Canvas2D backend (src/render/canvas2d.ts, ?renderer=canvas)
+// behind the same surface (D-00242: no automatic fallback). Nothing outside src/render/ talks
+// to a canvas context. The battle scene paints through Gfx (src/render/gfx.ts) in back-to-front
+// iso order; both backends turn that into pixels.
 //
 // Rules modules (game, ai, hero, party, missions, maps, config) never import from here.
 
@@ -45,7 +46,7 @@ export interface Renderer {
   /** start a frame; paint into the returned surface, then endFrame() */
   beginFrame(): Gfx;
   endFrame(): void;
-  /** WebGL context loss hook. Canvas2D: no-op. Recovery is internal; a failed restore swaps backends. */
+  /** WebGL context loss hook. Canvas2D: no-op. Recovery is internal; a failed restore shows the error screen. */
   contextLost(): void;
   destroy(): void;
 }

@@ -1,5 +1,6 @@
-// M2: WebGL2 is the default, ?renderer=canvas is the fallback, ?debug=fps shows frame time,
-// and a lost WebGL context comes back without leaving the battle.
+// M2: WebGL2 is the default, ?renderer=canvas forces Canvas2D, ?debug=fps shows frame time,
+// a lost WebGL context comes back without leaving the battle, and a WebGL2 init failure
+// shows the error screen instead of falling back to Canvas2D (D-00242).
 import { chromium } from 'playwright';
 import { PHONE, BASE, SHOTS } from './phone.mjs';
 
@@ -54,5 +55,41 @@ assert(mode === 'move', 'canvas backend still takes A as confirm, mode ' + mode)
 await page.screenshot({ path: `${SHOTS}/renderer-canvas-390.png` });
 
 assert(errors.length === 0, 'console errors: ' + errors.join(' | '));
+await ctx.close();
+
+// WebGL2 unavailable: a readable error is shown, and Canvas2D is not swapped in.
+const failCtx = await browser.newContext(PHONE);
+const failPage = await failCtx.newPage();
+await failPage.addInitScript(() => {
+  const orig = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    if (String(type).toLowerCase() === 'webgl2') return null;
+    return orig.call(this, type, ...rest);
+  };
+});
+const failLogs = [];
+failPage.on('console', (m) => { if (m.type() === 'error') failLogs.push(m.text()); });
+await failPage.goto(BASE + '?seed=7&map=ridge', { waitUntil: 'networkidle' });
+const err = failPage.locator('#renderer-error');
+await err.waitFor({ state: 'visible', timeout: 15000 });
+const text = (await err.innerText()).replace(/\s+/g, ' ').trim();
+console.log('webgl failure', JSON.stringify({ text, logs: failLogs }));
+assert(/The WebGL renderer failed/i.test(text), 'error heading: ' + text);
+assert(/WebGL2 is unavailable/i.test(text), 'error reason: ' + text);
+assert(/\?renderer=canvas/.test(text), 'canvas hint: ' + text);
+const failInfo = await failPage.evaluate(() => {
+  const o = window.__outremer;
+  return {
+    backend: o ? o.renderer : null,
+    failedClass: document.getElementById('app')?.classList.contains('renderer-failed'),
+    hasError: !!document.getElementById('renderer-error'),
+  };
+});
+assert(failInfo.backend === 'failed', 'must not fall back to canvas2d, got ' + failInfo.backend);
+assert(failInfo.failedClass && failInfo.hasError, 'error screen flags ' + JSON.stringify(failInfo));
+assert(failLogs.some((l) => /WebGL renderer failed/i.test(l)), 'logged to console: ' + failLogs.join(' | '));
+await failPage.screenshot({ path: `${SHOTS}/renderer-error-390.png` });
+await failCtx.close();
+
 console.log('renderer: ALL OK');
 await browser.close();

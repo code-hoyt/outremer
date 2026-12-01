@@ -1,5 +1,5 @@
-// Canvas2D backend of the same Renderer surface. Used when WebGL2 is missing, fails, or
-// the player asks for ?renderer=canvas. Drawing goes straight to the 2D context.
+// Canvas2D backend of the same Renderer surface. Used only when the player asks for
+// ?renderer=canvas (D-00242). Drawing goes straight to the 2D context.
 
 import { CONFIG } from '../config';
 import { CanvasGfx } from './gfx';

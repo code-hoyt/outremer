@@ -18,6 +18,7 @@ import type { AttackPreview, AbilityResult, StrikeResult } from './game';
 import type { Renderer } from './render/Renderer';
 import type { Gfx } from './render/gfx';
 import { createRenderer } from './render/createRenderer';
+import { RendererInitError, showRendererError, type RendererFailure } from './render/errorScreen';
 import { WebGL2Renderer } from './render/gl2';
 import type { RoleDef } from './config';
 import { createLoop } from './engine/loop';
@@ -50,7 +51,9 @@ const V = CONFIG.view, P = CONFIG.palette, ART = CONFIG.art;
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 let cv = $<HTMLCanvasElement>('cv');
 let g: Gfx; // the frame's drawing surface (WebGL batch or Canvas2D)
-let renderer!: Renderer;
+let renderer: Renderer | undefined;
+let rendererFailed = false;
+let frameLoop: ReturnType<typeof createLoop> | undefined;
 let input!: InputHub;
 let zoomExtra = 0; // integer steps added to the fit / phone art scale
 
@@ -287,6 +290,7 @@ function pickerChoose(i = picker ? picker.index : 0) { if (!picker || pickerBusy
 
 // ---------------------------------------------------------------- layout / projection
 function resize() {
+  if (!renderer) return;
   const vp = renderer.resize();
   const dpr = vp.dpr;
   const r = { width: vp.width, height: vp.height };
@@ -1375,17 +1379,24 @@ onTap($('ov-list'), '[data-pick]', (b) => {
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 
-renderer = createRenderer(cv, {
-  prefer: params.get('renderer'),
-  onFallback(next, reason) {
-    console.warn('WebGL2 gave up (' + reason + '); Canvas2D is drawing.');
-    renderer = next;
-    cv = next.canvas;
-    input?.setCanvas(cv);
-    if (layout) resize();
-  },
-});
-cv = renderer.canvas;
+function failRenderer(fail: RendererFailure) {
+  rendererFailed = true;
+  showRendererError(fail);
+  frameLoop?.stop();
+}
+
+try {
+  renderer = createRenderer(cv, {
+    prefer: params.get('renderer'),
+    onUnrecoverable: failRenderer,
+  });
+  cv = renderer.canvas;
+} catch (err) {
+  const fail = err instanceof RendererInitError
+    ? err
+    : { reason: 'WebGL2 failed to start', details: err instanceof Error ? err.message : String(err) };
+  failRenderer(fail);
+}
 
 const battle = createBattleScene({
   cam, applyCam, pressDir, pressA, pressB, pressMenu, cycleUnit,
@@ -1419,25 +1430,28 @@ function sampleFps(now: number) {
   }
 }
 
-window.addEventListener('resize', () => { if (layout) resize(); });
+window.addEventListener('resize', () => { if (layout && renderer) resize(); });
 
-if (missionParam && hero) reset(missionParam.map, { mission: missionParam }); // ?mission= (tests) skips the board
-else if (mapParam) reset(mapParam.id);      // ?map= skips the title screen
-else { reset(mapId, { start: false }); openPicker('title'); }
-resize();
-const frameLoop = createLoop((now) => {
-  input.poll(now);
-  battle.update(0, now);
-  battle.draw(renderer, now);
-  syncPad();
-  sampleFps(now);
-});
-frameLoop.start();
+if (renderer) {
+  if (missionParam && hero) reset(missionParam.map, { mission: missionParam }); // ?mission= (tests) skips the board
+  else if (mapParam) reset(mapParam.id);      // ?map= skips the title screen
+  else { reset(mapId, { start: false }); openPicker('title'); }
+  resize();
+  frameLoop = createLoop((now) => {
+    if (!renderer) return;
+    input.poll(now);
+    battle.update(0, now);
+    battle.draw(renderer, now);
+    syncPad();
+    sampleFps(now);
+  });
+  frameLoop.start();
+}
 
 // ---------------------------------------------------------------- test/debug hook
 (window as unknown as { __outremer: unknown }).__outremer = {
-  get renderer() { return renderer.backend; },
-  get frameStats() { return renderer.stats; },
+  get renderer() { return rendererFailed || !renderer ? 'failed' : renderer.backend; },
+  get frameStats() { return renderer ? renderer.stats : { triangles: 0, atlasUploads: 0 }; },
   get scene() { return battle.id; },
   loseContext() { if (renderer instanceof WebGL2Renderer) renderer.loseContextForTest(); },
   restoreContext() { if (renderer instanceof WebGL2Renderer) renderer.restoreContextForTest(); },

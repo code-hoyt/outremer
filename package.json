@@ -1,6 +1,6 @@
 {
   "name": "outremer",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "private": true,
   "type": "module",
   "description": "Outremer: an isometric tactics game (TypeScript, own engine layer and renderer).",

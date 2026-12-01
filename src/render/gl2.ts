@@ -1,8 +1,10 @@
 // Homemade WebGL2 sprite/quad batch. One shader, one atlas texture bound twice (linear and
 // nearest samplers), one draw call per frame. Context loss rebuilds the GL objects from the
-// CPU atlas; if the context never comes back, the caller swaps in the Canvas2D backend.
+// CPU atlas; if the context never comes back, the caller shows the renderer error (D-00242)
+// instead of switching to Canvas2D.
 
 import { CONFIG } from '../config';
+import { RendererInitError, describeGpu, probeGpu, type RendererFailure } from './errorScreen';
 import { Atlas } from './atlas';
 import { WebGlGfx } from './gfx';
 import type { Gfx } from './gfx';
@@ -71,7 +73,7 @@ export class WebGL2Renderer implements Renderer {
   private dpr = 1;
   private cssW = 1;
   private cssH = 1;
-  onFallback?: (reason: string) => void;
+  onUnrecoverable?: (fail: RendererFailure) => void;
 
   private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     this.canvas = canvas;
@@ -83,14 +85,31 @@ export class WebGL2Renderer implements Renderer {
     canvas.addEventListener('webglcontextrestored', this.onRestored);
   }
 
-  static tryCreate(canvas: HTMLCanvasElement): WebGL2Renderer | null {
+  static create(canvas: HTMLCanvasElement): WebGL2Renderer {
     let gl: WebGL2RenderingContext | null = null;
-    try { gl = canvas.getContext('webgl2', GL_ATTRS); } catch { return null; }
-    if (!gl) return null;
+    try { gl = canvas.getContext('webgl2', GL_ATTRS); }
+    catch (err) {
+      throw new RendererInitError({
+        reason: 'WebGL2 is unavailable',
+        details: err instanceof Error ? err.message : String(err),
+        gpu: probeGpu(),
+      });
+    }
+    if (!gl) {
+      throw new RendererInitError({
+        reason: 'WebGL2 is unavailable',
+        details: 'The browser did not return a WebGL2 context.',
+        gpu: probeGpu(),
+      });
+    }
     try { return new WebGL2Renderer(canvas, gl); }
     catch (err) {
-      console.warn('WebGL2 init failed; using Canvas2D.', err);
-      return null;
+      if (err instanceof RendererInitError) throw err;
+      throw new RendererInitError({
+        reason: 'WebGL2 failed to start',
+        details: err instanceof Error ? err.message : String(err),
+        gpu: describeGpu(gl),
+      });
     }
   }
 
@@ -158,7 +177,7 @@ export class WebGL2Renderer implements Renderer {
     this.lost = true;
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => {
-      if (this.lost) this.giveUp('WebGL context was not restored');
+      if (this.lost) this.giveUp({ reason: 'WebGL context was not restored', gpu: describeGpu(this.gl) });
     }, CONFIG.render.contextRestoreMs);
   };
 
@@ -169,14 +188,18 @@ export class WebGL2Renderer implements Renderer {
       this.initResources();
       this.atlas.dirty = true;
     } catch (err) {
-      this.giveUp(err instanceof Error ? err.message : 'WebGL restore failed');
+      this.giveUp({
+        reason: 'WebGL restore failed',
+        details: err instanceof Error ? err.message : String(err),
+        gpu: describeGpu(this.gl),
+      });
     }
   };
 
-  private giveUp(reason: string) {
+  private giveUp(fail: RendererFailure) {
     this.lost = true;
     window.clearTimeout(this.timer);
-    this.onFallback?.(reason);
+    this.onUnrecoverable?.(fail);
   }
 
   private initResources() {

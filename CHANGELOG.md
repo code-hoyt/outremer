@@ -2,6 +2,12 @@
 
 Versions follow `CONFIG.version` in [`src/config.ts`](src/config.ts) and `package.json`. Earlier versions (v0.1–v0.14.2) are described in the git history and in [docs/archive/DESIGN-prototype.md](docs/archive/DESIGN-prototype.md).
 
+## v0.16.1 · 2026-11-30 · No automatic Canvas2D fallback (D-00242)
+
+If WebGL2 is unavailable or fails (init, shader or program link, or a context loss that does not restore), the game shows a readable on-screen error with the reason and, when known, the GPU or renderer string, and logs the same to the console. Canvas2D is no longer swapped in automatically. It stays available only when the URL asks for it with `?renderer=canvas`. A temporary context loss may still restore in place.
+
+Playwright covers the forced-failure case at 390×844 (stub `getContext('webgl2')`, assert the error screen, and assert the backend is not Canvas2D) and still covers the opt-in canvas path.
+
 ## v0.16.0 · 2026-11-30 · WebGL2 renderer and one input layer (slice M2)
 
 The battles play the same. What draws them, and what steers them, is new. No balance numbers changed.
